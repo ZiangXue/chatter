@@ -20,6 +20,7 @@ floor grid. Same idea as `../feasibility/`, one room, more speakers.
 | `hallway/devices.json` | where the four devices are, in the floor frame (metres) | yes |
 | `hallway/grid_inputs.json` | lines fitted in the camera frame that the grid is built from (input of `fit_hallway_grid.py`) | yes |
 | `hallway/frames/` | `sample_frame_1080.jpg`, `grid.jpg`, `grid_devices.jpg`; `work/` holds the intermediate pictures | no (people) |
+| `analysis/` | notebooks on speech activity, speaker count, localisation, windows and zones; see `analysis/README.md` | yes |
 | `tools/` | `sync_recordings.py`, `make_wav4.py`, `fit_hallway_grid.py`, `sync_video.py`, `track_people.py` (+ `msio.py`, shared helpers) | yes |
 
 Run the tools from `tools/` with the venv Python (`/Users/ziangxue/.venvs/chatter-feas/bin/python`).
