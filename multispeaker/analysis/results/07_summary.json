@@ -1,0 +1,230 @@
+{
+  "audio": "data/audio_4ch.wav",
+  "duration_min": 25.237553124999998,
+  "channels": 4,
+  "channel_names": [
+    "iphone8",
+    "ipad",
+    "Macbook",
+    "iphoneair"
+  ],
+  "sync_key": "eb9ada",
+  "reference_channel": "ch3 iphoneair",
+  "diarization_input": "ch1",
+  "drift_ppm": {
+    "iphone8": 0.93,
+    "ipad": 0.66,
+    "Macbook": -15.13
+  },
+  "sync_resid_ms_std": {
+    "iphone8": 11.69,
+    "ipad": 14.08,
+    "Macbook": 5.83
+  },
+  "drift_check_per_device": {
+    "iphone8": {
+      "lag_start_ms": 0.0,
+      "lag_mid_ms": 39.88,
+      "spread_mid_ms": 32.5,
+      "measured_change_ms": 39.88,
+      "drift_prediction_ms": 0.9
+    },
+    "ipad": {
+      "lag_start_ms": -0.19,
+      "lag_mid_ms": 3.06,
+      "spread_mid_ms": 39.25,
+      "measured_change_ms": 3.25,
+      "drift_prediction_ms": 0.64
+    },
+    "Macbook": {
+      "lag_start_ms": -0.06,
+      "lag_mid_ms": -15.38,
+      "spread_mid_ms": 2.69,
+      "measured_change_ms": -15.31,
+      "drift_prediction_ms": -14.75
+    }
+  },
+  "drift_check_models": [
+    {
+      "model": "drift (section 4)",
+      "clapper_start_mid": "A / A",
+      "rms_resid_ms": 19.035,
+      "resid_ms_iphone8": 32.772,
+      "resid_ms_ipad": -2.075,
+      "resid_ms_Macbook": 2.941
+    },
+    {
+      "model": "no drift (offset only)",
+      "clapper_start_mid": "A / A",
+      "rms_resid_ms": 20.62,
+      "resid_ms_iphone8": 33.675,
+      "resid_ms_ipad": -1.434,
+      "resid_ms_Macbook": -11.809
+    }
+  ],
+  "device_agreement_pct": {
+    "ch1": 88.0,
+    "ch0": 87.3,
+    "ch3": 86.9,
+    "mean": 86.2,
+    "ch2": 85.7
+  },
+  "speakers": [
+    "SPEAKER_00",
+    "SPEAKER_01"
+  ],
+  "speaking_ratio": {
+    "SPEAKER_00": 0.211,
+    "SPEAKER_01": 0.629
+  },
+  "n_turns": {
+    "SPEAKER_00": 82,
+    "SPEAKER_01": 143
+  },
+  "embedding_mode": "raw",
+  "embedding_eer": 0.306,
+  "assign_threshold": 0.265,
+  "id_enrollment": [
+    {
+      "enroll_sec": 0,
+      "mode": "open-set",
+      "acc": 0.936,
+      "n_ids": 4
+    },
+    {
+      "enroll_sec": 5,
+      "mode": "open-set",
+      "acc": 0.936,
+      "n_ids": 4
+    },
+    {
+      "enroll_sec": 5,
+      "mode": "closed-set",
+      "acc": 0.765,
+      "n_ids": 1
+    },
+    {
+      "enroll_sec": 10,
+      "mode": "open-set",
+      "acc": 0.936,
+      "n_ids": 4
+    },
+    {
+      "enroll_sec": 10,
+      "mode": "closed-set",
+      "acc": 0.765,
+      "n_ids": 1
+    },
+    {
+      "enroll_sec": 20,
+      "mode": "open-set",
+      "acc": 0.907,
+      "n_ids": 5
+    },
+    {
+      "enroll_sec": 20,
+      "mode": "closed-set",
+      "acc": 0.738,
+      "n_ids": 2
+    },
+    {
+      "enroll_sec": 30,
+      "mode": "open-set",
+      "acc": 0.872,
+      "n_ids": 5
+    },
+    {
+      "enroll_sec": 30,
+      "mode": "closed-set",
+      "acc": 0.661,
+      "n_ids": 2
+    },
+    {
+      "enroll_sec": 60,
+      "mode": "open-set",
+      "acc": 0.932,
+      "n_ids": 4
+    },
+    {
+      "enroll_sec": 60,
+      "mode": "closed-set",
+      "acc": 0.765,
+      "n_ids": 1
+    },
+    {
+      "enroll_sec": 120,
+      "mode": "open-set",
+      "acc": 0.799,
+      "n_ids": 6
+    },
+    {
+      "enroll_sec": 120,
+      "mode": "closed-set",
+      "acc": 0.814,
+      "n_ids": 5
+    }
+  ],
+  "recluster_threshold": 0.269,
+  "streaming": {
+    "accuracy": 0.871,
+    "ids_created": 13,
+    "true_speakers": 2
+  },
+  "max_gap_s": 1.0,
+  "group_score": "excl",
+  "group_window_s": 20,
+  "group_threshold": 1.414,
+  "grouping_auc": [
+    {
+      "W": 10,
+      "n_pos": 40,
+      "n_neg": 328,
+      "AUC_resp": 0.612,
+      "AUC_excl": 0.866,
+      "AUC_both": 0.784
+    },
+    {
+      "W": 20,
+      "n_pos": 94,
+      "n_neg": 524,
+      "AUC_resp": 0.68,
+      "AUC_excl": 0.91,
+      "AUC_both": 0.867
+    },
+    {
+      "W": 30,
+      "n_pos": 135,
+      "n_neg": 714,
+      "AUC_resp": 0.723,
+      "AUC_excl": 0.885,
+      "AUC_both": 0.87
+    },
+    {
+      "W": 45,
+      "n_pos": 184,
+      "n_neg": 940,
+      "AUC_resp": 0.752,
+      "AUC_excl": 0.868,
+      "AUC_both": 0.871
+    },
+    {
+      "W": 60,
+      "n_pos": 212,
+      "n_neg": 1062,
+      "AUC_resp": 0.774,
+      "AUC_excl": 0.88,
+      "AUC_both": 0.884
+    },
+    {
+      "W": 90,
+      "n_pos": 253,
+      "n_neg": 1265,
+      "AUC_resp": 0.818,
+      "AUC_excl": 0.891,
+      "AUC_both": 0.908
+    }
+  ],
+  "demo_pairwise_group_acc": 0.645,
+  "demo_baseline_no_links": 0.667,
+  "demo_baseline_all_one_group": 0.333
+}
