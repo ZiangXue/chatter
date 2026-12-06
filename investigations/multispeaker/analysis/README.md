@@ -26,7 +26,7 @@ speech detector, positions, window features, models (ridge, kNN, MLP), time-bloc
 ## Running
 
 ```
-cd multispeaker/analysis
+cd investigations/multispeaker/analysis
 /Users/ziangxue/.venvs/chatter-feas/bin/jupyter lab      # or open the notebooks in VS Code with that interpreter
 ```
 

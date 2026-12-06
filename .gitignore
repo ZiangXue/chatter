@@ -1,2 +1,4 @@
 # macOS Finder metadata, in any folder
 .DS_Store
+# local trash: moved-out files with a note, never committed
+trash/

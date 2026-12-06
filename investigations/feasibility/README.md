@@ -10,7 +10,7 @@ Plan and scope: [feasibility_test.md](feasibility_test.md).
 | `tools/adhoc/` | one-off scripts from specific tasks, kept as a record (each docstring says what it did) |
 | `presets/<name>/` | everything for one room and camera: config, measurements, frames, outputs, dataset (see `presets/_template/README.md`) |
 | `presets/apartment/dataset/` | the synced audio + position dataset of the three sessions (see its README) |
-| `docs/img/` | figures used in the top-level README (people blurred) |
+| `docs/img/` | figures used in the earlier milestone page (repository root: `docs/milestone-page.md`) (people blurred) |
 | `models/` | YOLO pose weights (downloaded on first use, not committed) |
 | `trash/` | files no longer useful, waiting for review (see `trash/README.txt`) |
 

@@ -1,6 +1,6 @@
 # Interaction sensing: who talks to whom, and where
 
-This directory holds the final phase of the project: the problem definition, design decisions, analysis and results. Earlier phases live in `feasibility/` (single-speaker localisation), `multispeaker/` (real two-speaker hallway data) and `simulation/` (acoustic digital twin).
+This directory holds the final phase of the project: the problem definition, design decisions, analysis and results. Earlier phases live in `../investigations/`: `feasibility/` (single-speaker localisation), `multispeaker/` (real two-speaker hallway data) and `simulation/` (acoustic digital twin).
 
 ## 1. Problem statement
 
