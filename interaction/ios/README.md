@@ -38,7 +38,7 @@ Swift processes 300 s of audio in 10 s on an M1 Mac.
 
 ```
 python convert_models.py             # writes ChatterLive/Models/*.mlpackage (needs the HF models)
-xcodegen generate
+xcodegen generate                    # optional: ChatterLive.xcodeproj is committed; project.yml is its source
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ChatterLive.xcodeproj \
   -scheme ChatterLive -destination 'id=<UDID>' -allowProvisioningUpdates build
 xcrun devicectl device install app --device <UDID> <DerivedData>/Build/Products/Debug-iphoneos/ChatterLive.app

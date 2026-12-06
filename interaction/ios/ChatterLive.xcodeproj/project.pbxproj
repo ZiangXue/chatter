@@ -1,0 +1,379 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0444A88D0F949E0EEBCFA11C /* WeSpeaker.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 1CFE82C66417531FE691AB17 /* WeSpeaker.mlpackage */; };
+		23EA5B54B15FD1F2776314FA /* SpeechModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1C902409B8B02B691EE91F /* SpeechModels.swift */; };
+		42D05DAD8D65974028DB149A /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 361F85B09C17B31DD7D69183 /* AppIcon.icon */; };
+		44355785D4A0D08B9815494B /* Hub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 806AD90B330299E5C3C91F0D /* Hub.swift */; };
+		6C340869772DF42F0608187B /* powerset.json in Resources */ = {isa = PBXBuildFile; fileRef = 1658A4C48305C92320880C25 /* powerset.json */; };
+		6E2FB744AA1069CDCE17A561 /* Mic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E618D1FCC5C20CA304BC494 /* Mic.swift */; };
+		7EAFC34C42C8371E25A31954 /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FF77D504883A171A7472AC3 /* Engine.swift */; };
+		82A516024349200525897CBA /* SessionRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6D76BE740B13F78E06D7184 /* SessionRecorder.swift */; };
+		8E3ECAA3FEB09CDAA62B77E4 /* positions_g.json in Resources */ = {isa = PBXBuildFile; fileRef = 446F63FD9D7F1924A508F056 /* positions_g.json */; };
+		9D442866FB551C0D54F81D7B /* Fbank.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AAAFED1207FEE497D568BF3 /* Fbank.swift */; };
+		9DA59E650C811429E5836993 /* Playback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1963584B114FF8BAC048BF77 /* Playback.swift */; };
+		A3DE1C44EBDDE02A8BDA0FF8 /* ChatterLiveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272C7B8A0119164EBE9908F8 /* ChatterLiveApp.swift */; };
+		C96AB6E373F50B232F338C2F /* Segmentation.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 20E473482099834E87C62CDC /* Segmentation.mlpackage */; };
+		CE32436DFED6C0F71BC045FD /* RawRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90EBA63989B42DDE1231B151 /* RawRecorder.swift */; };
+		DF7CC3087A268905F05CD6CF /* Cluster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A85E5111BC24D302DE1CA8B /* Cluster.swift */; };
+		E7B4811A4B640B23DE689259 /* Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCD8C11FAC07767395FC332F /* Link.swift */; };
+		FA9E892BF0DB59C769D41661 /* PeopleTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6BADC7E10DFB0E3FA0DBEF2 /* PeopleTracker.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0E618D1FCC5C20CA304BC494 /* Mic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mic.swift; sourceTree = "<group>"; };
+		1658A4C48305C92320880C25 /* powerset.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = powerset.json; sourceTree = "<group>"; };
+		1963584B114FF8BAC048BF77 /* Playback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playback.swift; sourceTree = "<group>"; };
+		1CFE82C66417531FE691AB17 /* WeSpeaker.mlpackage */ = {isa = PBXFileReference; path = WeSpeaker.mlpackage; sourceTree = "<group>"; };
+		20E473482099834E87C62CDC /* Segmentation.mlpackage */ = {isa = PBXFileReference; path = Segmentation.mlpackage; sourceTree = "<group>"; };
+		272C7B8A0119164EBE9908F8 /* ChatterLiveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatterLiveApp.swift; sourceTree = "<group>"; };
+		361C358F5A40224F615DBE8F /* ChatterLive.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ChatterLive.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		361F85B09C17B31DD7D69183 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		3C121DA52539AB44B04E15B9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3FF77D504883A171A7472AC3 /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
+		446F63FD9D7F1924A508F056 /* positions_g.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = positions_g.json; sourceTree = "<group>"; };
+		5A85E5111BC24D302DE1CA8B /* Cluster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cluster.swift; sourceTree = "<group>"; };
+		5AAAFED1207FEE497D568BF3 /* Fbank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fbank.swift; sourceTree = "<group>"; };
+		806AD90B330299E5C3C91F0D /* Hub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hub.swift; sourceTree = "<group>"; };
+		90EBA63989B42DDE1231B151 /* RawRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RawRecorder.swift; sourceTree = "<group>"; };
+		A6BADC7E10DFB0E3FA0DBEF2 /* PeopleTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeopleTracker.swift; sourceTree = "<group>"; };
+		BC1C902409B8B02B691EE91F /* SpeechModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechModels.swift; sourceTree = "<group>"; };
+		C6D76BE740B13F78E06D7184 /* SessionRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionRecorder.swift; sourceTree = "<group>"; };
+		CCD8C11FAC07767395FC332F /* Link.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Link.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		314C045D288FEB75E82A9EE6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				361C358F5A40224F615DBE8F /* ChatterLive.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		9BB18DB151EDC0BE67892883 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				446F63FD9D7F1924A508F056 /* positions_g.json */,
+				1658A4C48305C92320880C25 /* powerset.json */,
+				20E473482099834E87C62CDC /* Segmentation.mlpackage */,
+				1CFE82C66417531FE691AB17 /* WeSpeaker.mlpackage */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		C660D66BFAE2EA4C16E54AE9 /* ChatterLive */ = {
+			isa = PBXGroup;
+			children = (
+				361F85B09C17B31DD7D69183 /* AppIcon.icon */,
+				272C7B8A0119164EBE9908F8 /* ChatterLiveApp.swift */,
+				5A85E5111BC24D302DE1CA8B /* Cluster.swift */,
+				3FF77D504883A171A7472AC3 /* Engine.swift */,
+				5AAAFED1207FEE497D568BF3 /* Fbank.swift */,
+				806AD90B330299E5C3C91F0D /* Hub.swift */,
+				3C121DA52539AB44B04E15B9 /* Info.plist */,
+				CCD8C11FAC07767395FC332F /* Link.swift */,
+				0E618D1FCC5C20CA304BC494 /* Mic.swift */,
+				A6BADC7E10DFB0E3FA0DBEF2 /* PeopleTracker.swift */,
+				1963584B114FF8BAC048BF77 /* Playback.swift */,
+				90EBA63989B42DDE1231B151 /* RawRecorder.swift */,
+				C6D76BE740B13F78E06D7184 /* SessionRecorder.swift */,
+				BC1C902409B8B02B691EE91F /* SpeechModels.swift */,
+				9BB18DB151EDC0BE67892883 /* Models */,
+			);
+			path = ChatterLive;
+			sourceTree = "<group>";
+		};
+		C85EF049E431A88D72DFD982 = {
+			isa = PBXGroup;
+			children = (
+				C660D66BFAE2EA4C16E54AE9 /* ChatterLive */,
+				314C045D288FEB75E82A9EE6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1D442AC11A6920DF81C087A2 /* ChatterLive */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3A094647734F35162AF45944 /* Build configuration list for PBXNativeTarget "ChatterLive" */;
+			buildPhases = (
+				7C0B58154AD7A5063067FCC8 /* Sources */,
+				B7B4E2E1DC6BB98BEABE1376 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ChatterLive;
+			packageProductDependencies = (
+			);
+			productName = ChatterLive;
+			productReference = 361C358F5A40224F615DBE8F /* ChatterLive.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F0F79A0D92EF5B573D35A448 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					1D442AC11A6920DF81C087A2 = {
+						DevelopmentTeam = 77263SN82G;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = F171976B9F223EA4423C329B /* Build configuration list for PBXProject "ChatterLive" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C85EF049E431A88D72DFD982;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 314C045D288FEB75E82A9EE6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1D442AC11A6920DF81C087A2 /* ChatterLive */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B7B4E2E1DC6BB98BEABE1376 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				42D05DAD8D65974028DB149A /* AppIcon.icon in Resources */,
+				8E3ECAA3FEB09CDAA62B77E4 /* positions_g.json in Resources */,
+				6C340869772DF42F0608187B /* powerset.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7C0B58154AD7A5063067FCC8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A3DE1C44EBDDE02A8BDA0FF8 /* ChatterLiveApp.swift in Sources */,
+				DF7CC3087A268905F05CD6CF /* Cluster.swift in Sources */,
+				7EAFC34C42C8371E25A31954 /* Engine.swift in Sources */,
+				9D442866FB551C0D54F81D7B /* Fbank.swift in Sources */,
+				44355785D4A0D08B9815494B /* Hub.swift in Sources */,
+				E7B4811A4B640B23DE689259 /* Link.swift in Sources */,
+				6E2FB744AA1069CDCE17A561 /* Mic.swift in Sources */,
+				FA9E892BF0DB59C769D41661 /* PeopleTracker.swift in Sources */,
+				9DA59E650C811429E5836993 /* Playback.swift in Sources */,
+				CE32436DFED6C0F71BC045FD /* RawRecorder.swift in Sources */,
+				C96AB6E373F50B232F338C2F /* Segmentation.mlpackage in Sources */,
+				82A516024349200525897CBA /* SessionRecorder.swift in Sources */,
+				23EA5B54B15FD1F2776314FA /* SpeechModels.swift in Sources */,
+				0444A88D0F949E0EEBCFA11C /* WeSpeaker.mlpackage in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1AF55FA7A3A31BAA36090B03 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ChatterLive/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = edu.m202a.chatter.live;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		3AD1C846AE9FDAD5E3FA7E97 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 77263SN82G;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		3B42DCD3FECD63B3C3B56A21 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 77263SN82G;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		B39E4897EFE84FB2F76A37E3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ChatterLive/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = edu.m202a.chatter.live;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3A094647734F35162AF45944 /* Build configuration list for PBXNativeTarget "ChatterLive" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B39E4897EFE84FB2F76A37E3 /* Debug */,
+				1AF55FA7A3A31BAA36090B03 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F171976B9F223EA4423C329B /* Build configuration list for PBXProject "ChatterLive" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3B42DCD3FECD63B3C3B56A21 /* Debug */,
+				3AD1C846AE9FDAD5E3FA7E97 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F0F79A0D92EF5B573D35A448 /* Project object */;
+}
