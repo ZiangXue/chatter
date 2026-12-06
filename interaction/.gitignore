@@ -1,0 +1,5 @@
+# third-party datasets: downloaded locally, see data/README in interaction/README.md
+data/
+__pycache__/
+.ipynb_checkpoints/
+trash/

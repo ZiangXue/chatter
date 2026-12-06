@@ -1,0 +1,6 @@
+xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcuserstate
+build/
+# the Core ML packages contain a folder named Data (the parent .gitignore ignores data/ case-insensitively)
+!ChatterLive/Models/*.mlpackage/Data/

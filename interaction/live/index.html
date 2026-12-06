@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Diarization</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1f; --ink2: #5b5b60; --muted: #9a9aa0; --rule: #e4e4e7;
+    --truth: #6b6b72; --unknown: #b9b9bf; --accent: #2a78d6; --wave: #4a4a52; --rec: #d64545;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151517; --panel: #1e1e21; --ink: #ededf0; --ink2: #b0b0b6; --muted: #76767c; --rule: #2e2e33;
+            --truth: #a2a2a9; --unknown: #5c5c63; --accent: #6aa6ef; --wave: #c9c9cf; --rec: #ef6a6a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  header { padding: 16px 20px 8px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: var(--ink2); font-size: 12.5px; max-width: 1000px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 20px; }
+  select, button { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:disabled { opacity: .5; }
+  label { color: var(--ink2); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .stats { display: flex; flex-wrap: wrap; gap: 18px; padding: 4px 20px 10px; font-variant-numeric: tabular-nums; color: var(--ink2); font-size: 13px; }
+  .stats b { color: var(--ink); font-weight: 600; }
+  .wrap { margin: 0 20px 20px; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 8px 0; }
+  canvas { display: block; width: 100%; }
+  .note { color: var(--muted); font-size: 12px; margin: 0 20px 20px; }
+  .hide { display: none !important; }
+  .mk { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule); border-radius: 8px; padding: 4px 8px; background: var(--panel); }
+  .mk input[type=text] { width: 90px; font: inherit; font-size: 12.5px; border: 0; background: transparent; color: var(--ink); }
+  .mk kbd { font-size: 11px; border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; }
+  .mk.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+  .sid { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--ink2); }
+  .sid code { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 3px 7px; color: var(--ink); font-size: 12px; user-select: all; }
+  .sid button { padding: 3px 9px; font-size: 12px; }
+  .params { display: flex; flex-wrap: wrap; gap: 8px 26px; padding: 4px 20px 10px; font-size: 12.5px; color: var(--ink2); }
+  .params label { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .params input[type=range] { width: 180px; }
+  .params .v { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 20px 20px; }
+  .box { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: var(--ink2); }
+  .box h3 { margin: 0 0 6px; font-size: 12.5px; color: var(--ink); }
+  .box .list { max-height: 200px; overflow: auto; font-variant-numeric: tabular-nums; }
+  .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--rec); display: inline-block; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Who talks to whom, and where: live</h1>
+  <div class="sub">One ambient microphone plus everyone's position. Positions alone give the conversation groups (lines). The audio runs through the live diarization pipeline; each speaker it hears is matched to a person by a 5 s enrollment sample, and that person's node lights up. In recording mode the right-hand graph and the ground-truth lanes come from the truth and are shown for comparison only. The lanes below also show the anonymous voices the pipeline builds from the audio itself, without enrollment.</div>
+</header>
+<div class="bar">
+  <div class="seg"><button id="mFile" class="on">Recording</button><button id="mMic">Microphone (experimental)</button></div>
+  <span id="fileCtl"><select id="kind"></select> <select id="split"></select> <select id="clip"></select></span>
+  <label>update every <select id="hop"><option>0.25</option><option>0.5</option><option>1</option></select> s</label>
+  <button id="start" class="primary">Start</button>
+  <button id="stop" disabled>Stop</button>
+  <label id="truthCtl"><input type="checkbox" id="showTruth" checked> ground truth</label>
+  <label><input type="checkbox" id="follow"> follow (last 40 s)</label>
+  <label id="saveCtl" class="hide"><input type="checkbox" id="saveAudio"> save audio (for offline replay)</label>
+  <span id="recInd" class="hide"><span class="dot"></span> recording</span>
+  <span class="sid">session ID <code id="logId">–</code> <button id="copyId" title="copy session ID">copy</button></span>
+</div>
+<div class="stats">
+  <span>time <b id="sT">0.0</b> s</span>
+  <span>voices <b id="sV">0</b></span>
+  <span>seeds <b id="sS">0</b></span>
+  <span>profiles (incl. &lt; 1 s) <b id="sP">0</b></span>
+  <span>compute per update <b id="sC">–</b> ms</span>
+  <span>output behind audio <b id="sL">–</b> s</span>
+  <span>updates <b id="sU">0</b>/s</span>
+  <span id="lvlW" class="hide">input level <b id="sI">–</b> dBFS</span>
+</div>
+<div class="params" id="params"></div>
+<div class="params hide" id="marks"></div>
+<div class="wrap" id="graphWrap"><canvas id="gv"></canvas></div>
+<div class="wrap"><canvas id="cv"></canvas></div>
+<div class="cols">
+  <div class="box"><h3>Events</h3><div class="list" id="log"></div></div>
+  <div class="box"><h3>Units (newest first): where each one went</h3><div class="list" id="seedlog"></div>
+    <div style="margin-top:8px" id="nowLocal"></div><div style="margin-top:6px" id="pairs"></div></div>
+</div>
+<div class="note">Each update: classifier on new 100 ms slices → seeds (≥ 0.2 s) → student embedding → online profiles (a voice = a profile with ≥ 1 s of seed speech) → pyannote segmentation of the last 10 s → each local speaker assigned to the most similar voice, or to "unknown" → optional auto-merge every 3 s: voices with similar profiles that were never heard at the same time. Output trails the audio by about 1 s (the shaded band). Microphone mode: the models were trained on synthetic mixtures of headset speech, so a real room and microphone are outside what they have seen; speech below −50 dBFS is ignored.</div>
+<audio id="au" preload="auto"></audio>
+<script>
+const PAL = ["#2a78d6", "#eb6834", "#1f9e74", "#eda100", "#8f5bd6", "#d6457e", "#2bb3c4", "#7a8b2c", "#b4652a", "#5a6fd6", "#c43c3c", "#3d9b47"];
+const $ = id => document.getElementById(id);
+const ENV_HZ = 100;                                         // waveform envelope: min/max per 10 ms
+let clips = [], es = null, S = null, mode = "file", mic = null, sid = null;
+const PARAMS = [
+  ["join_sim", "unit joins a profile if cosine ≥", 0.05, 0.85, 0.01, 0.25],
+  ["unknown_below", "speech goes to unknown if best cosine <", 0.0, 0.8, 0.01, 0.15],
+  ["voice_s", "profile becomes a voice after (s of seeds)", 0.5, 5, 0.1, 1.0],
+  ["batch_dist", "recluster: cut at cosine distance", 0.3, 1.0, 0.01, 0.75],
+  ["merge_sim", "merge two voices if cosine ≥", 0.2, 0.95, 0.01, 0.4],
+  ["merge_min_s", "…and both hold at least (s of seeds)", 1, 10, 0.5, 3.0],
+];
+const P = Object.fromEntries(PARAMS.map(p => [p[0], p[5]])); P.merge_on = 0; P.chan_norm = 0; P.recluster = 1; P.wespeaker = 1; P.long_units = 1;
+$("params").innerHTML = PARAMS.map(([k, lab, lo, hi, st, v]) =>
+  `<label>${lab} <span><input type="range" id="p_${k}" min="${lo}" max="${hi}" step="${st}" value="${v}"> <span class="v" id="v_${k}">${v}</span></span></label>`).join("")
+  + `<label>channel normalisation <select id="p_chan_norm"><option value="0">off</option><option value="1">minus mean of seeds</option><option value="2">minus mean of profiles</option></select></label>`
+  + `<label>&nbsp;<span><input type="checkbox" id="p_wespeaker" checked> pretrained WeSpeaker embeddings</span></label>`
+  + `<label>&nbsp;<span><input type="checkbox" id="p_long_units" checked> long units (≥ 1.5 s, one speaker)</span></label>`
+  + `<label>&nbsp;<span><input type="checkbox" id="p_recluster" checked> recluster all units every 5 s</span></label>`
+  + `<label>&nbsp;<span><input type="checkbox" id="p_merge_on"> auto-merge voices</span></label><label>&nbsp;<button id="pReset">reset</button></label>`;
+$("p_merge_on").onchange = e => { P.merge_on = e.target.checked ? 1 : 0; sendParams(); };
+$("p_wespeaker").onchange = e => { P.wespeaker = e.target.checked ? 1 : 0; sendParams(); };
+$("p_long_units").onchange = e => { P.long_units = e.target.checked ? 1 : 0; sendParams(); };
+$("p_recluster").onchange = e => { P.recluster = e.target.checked ? 1 : 0; sendParams(); };
+$("p_chan_norm").onchange = e => { P.chan_norm = +e.target.value; sendParams(); };
+for (const [k] of PARAMS) $("p_" + k).oninput = e => { P[k] = +e.target.value; $("v_" + k).textContent = P[k]; sendParams(); };
+$("pReset").onclick = () => { for (const p of PARAMS) { P[p[0]] = p[5]; $("p_" + p[0]).value = p[5]; $("v_" + p[0]).textContent = p[5]; } P.merge_on = 0; $("p_merge_on").checked = false; P.chan_norm = 0; $("p_chan_norm").value = "0"; P.recluster = 1; $("p_recluster").checked = true; P.wespeaker = 1; $("p_wespeaker").checked = true; P.long_units = 1; $("p_long_units").checked = true; sendParams(); };
+// live annotation (microphone mode): keys 1-4 toggle "this source is speaking now"; logged for scoring only
+const MARKS = [{ name: "me" }, { name: "source 2" }, { name: "source 3" }, { name: "source 4" }].map((m, i) => ({ ...m, key: String(i + 1), on: false, since: 0 }));
+const MCOL = ["#e0e0e6", "#c8a2ff", "#ffb38a", "#9ee6c8"];
+$("marks").innerHTML = `<span style="align-self:center">Who is speaking now? press a key to toggle (labels are logged for scoring only):</span>` + MARKS.map((m, i) =>
+  `<span class="mk" id="mk${i}"><kbd>${m.key}</kbd><input type="text" id="mkn${i}" value="${m.name}"><button id="en${i}" title="this person speaks alone for 5 s">enroll 5 s</button></span>`).join("")
+  + `<span style="align-self:center">Enroll each person once (they speak alone for 5 s), then drag the dots in the graph to where people stand.</span>`;
+MARKS.forEach((m, i) => { $("mkn" + i).oninput = e => m.name = e.target.value; $("mk" + i).onclick = e => { if (e.target.tagName !== "INPUT" && e.target.tagName !== "BUTTON") toggleMark(i); };
+  $("en" + i).onclick = () => enroll(i); });
+function enroll(i) {
+  if (mode !== "mic" || !mic) { log("start the microphone first"); return; }
+  const m = MARKS[i], b = $("en" + i), t0 = mic.now(); let left = 5; b.disabled = true; b.textContent = `speak… ${left}`;
+  const iv = setInterval(() => { left--; b.textContent = left > 0 ? `speak… ${left}` : "saving…"; }, 1000);
+  setTimeout(async () => {
+    clearInterval(iv); const t1 = mic.now();
+    const r = await fetch(`/enroll?sid=${sid}`, { method: "POST", body: JSON.stringify({ name: m.name, t0, t1 }) });
+    b.disabled = false; b.textContent = "re-enroll";
+    if (!r.ok) { log("enrollment failed: " + await r.text()); return; }
+    const d = await r.json(); setPeople(d.names); log(`enrolled ${m.name} (${(t1 - t0).toFixed(1)} s at ${d.dbfs} dBFS)`); postPositions();
+  }, 5000);
+}
+function setPeople(names) {
+  S.people = names.map((n, k) => ({ id: k, name: n })); S.enrolled = names.length > 0; S.box = [0, 0, 5, 4];
+  names.forEach((n, k) => { if (!S.micPos[k]) S.micPos[k] = [0.8 + 1.1 * (k % 4), 1.2 + 1.6 * Math.floor(k / 4)]; });
+  S.pos = S.micPos;
+}
+function postPositions() {
+  if (!sid || !S.people.length) return;
+  fetch(`/positions?sid=${sid}`, { method: "POST", body: JSON.stringify({ pos: S.micPos.slice(0, S.people.length) }) }).then(r => r.json()).then(d => S.pgroups = d.pgroups);
+}
+function toggleMark(i) {
+  if (mode !== "mic" || !mic) return; const m = MARKS[i], t = mic.now(); m.on = !m.on; $("mk" + i).classList.toggle("on", m.on);
+  if (m.on) m.since = t; else S.marks.push([i, m.since, t]);
+  fetch(`/mark?sid=${sid}`, { method: "POST", body: JSON.stringify({ t: +t.toFixed(2), source: i, name: m.name, on: m.on }) });
+}
+document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT" && e.target.type === "text") return; const i = "1234".indexOf(e.key); if (i >= 0) { e.preventDefault(); toggleMark(i); } });
+let paramTimer = null;
+function sendParams() { clearTimeout(paramTimer); paramTimer = setTimeout(() => { if (sid) fetch(`/params?sid=${sid}`, { method: "POST", body: JSON.stringify(P) }).then(() => log("parameters changed: " + JSON.stringify(P))); }, 150); }
+function pq() { return "&params=" + encodeURIComponent(JSON.stringify(P)); }
+
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function reset() {
+  S = { dur: 120, people: [], voices: [], segs: [], truth: [], groups: [], labels: {}, t: 0, outEnd: 0, lookahead: 1,
+        envMin: [], envMax: [], ticks: [], psegs: [], pos: null, pgroups: null, box: null, enrolled: false, lastOn: {}, micPos: [] };
+  S.marks = []; if (typeof MARKS !== "undefined") MARKS.forEach((m, i) => { m.on = false; const el = $("mk" + i); if (el) el.classList.remove("on"); const b = $("en" + i); if (b) { b.textContent = "enroll 5 s"; b.disabled = false; } });
+  $("log").innerHTML = ""; $("seedlog").innerHTML = ""; $("nowLocal").textContent = ""; $("pairs").textContent = ""; $("logId").textContent = "–"; sid = null;
+}
+reset();
+
+// ---------------------------------------------------------------- controls
+fetch("/api/clips").then(r => r.json()).then(c => { clips = c; fill($("kind"), [...new Set(c.map(x => x.kind))]); if ([...$("kind").options].some(o => o.value === "5 min recordings")) $("kind").value = "5 min recordings"; update();
+  if (new URLSearchParams(location.search).get("autostart")) $("start").click(); });   // ?autostart=1 (testing)
+function fill(sel, vals) { sel.innerHTML = vals.map(v => `<option>${v}</option>`).join(""); }
+function update() {
+  const k = $("kind").value; const sp = [...new Set(clips.filter(x => x.kind === k).map(x => x.split))];
+  const cur = $("split").value; fill($("split"), sp); if (sp.includes(cur)) $("split").value = cur; fillClips();
+}
+function fillClips() { fill($("clip"), clips.filter(x => x.kind === $("kind").value && x.split === $("split").value).map(x => x.name)); }
+$("kind").onchange = update; $("split").onchange = fillClips;
+function setMode(m) {
+  stop(); mode = m; $("mFile").classList.toggle("on", m === "file"); $("mMic").classList.toggle("on", m === "mic");
+  $("fileCtl").classList.toggle("hide", m === "mic"); $("truthCtl").classList.toggle("hide", m === "mic"); $("lvlW").classList.toggle("hide", m !== "mic");
+  $("follow").checked = m === "mic"; $("saveCtl").classList.toggle("hide", m !== "mic"); $("marks").classList.toggle("hide", m !== "mic");
+}
+$("mFile").onclick = () => setMode("file"); $("mMic").onclick = () => setMode("mic");
+function q() { return `kind=${encodeURIComponent($("kind").value)}&split=${$("split").value}&name=${$("clip").value}`; }
+function log(s) { const d = document.createElement("div"); d.textContent = s; $("log").prepend(d); }
+$("start").onclick = () => { stop(); reset(); $("start").disabled = true; $("stop").disabled = false; (mode === "file" ? startFile : startMic)(); };
+$("stop").onclick = stop;
+$("copyId").onclick = async () => {
+  const id = $("logId").textContent; if (id === "–") return;
+  try { await navigator.clipboard.writeText(id); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($("logId")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand("copy"); }
+  $("copyId").textContent = "copied"; setTimeout(() => $("copyId").textContent = "copy", 1200);
+};
+function stop() {
+  if (es) { es.close(); es = null; }
+  $("au").pause();
+  if (mic) { mic.stop(); mic = null; }
+  $("recInd").classList.add("hide"); $("start").disabled = false; $("stop").disabled = true;
+}
+
+// ---------------------------------------------------------------- waveform envelope
+function appendEnvelope(samples, rate) {                  // samples: Float32Array at `rate`
+  const per = rate / ENV_HZ;
+  if (!S.envCarry) S.envCarry = [];
+  let buf = S.envCarry.length ? Float32Array.from([...S.envCarry, ...samples]) : samples, i = 0;
+  for (; i + per <= buf.length; i += per) {
+    let lo = 1, hi = -1; const a = Math.floor(i), b = Math.floor(i + per);
+    for (let k = a; k < b; k++) { const v = buf[k]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    S.envMin.push(lo); S.envMax.push(hi);
+  }
+  S.envCarry = Array.from(buf.slice(Math.floor(i)));
+}
+
+// ---------------------------------------------------------------- file mode
+async function startFile() {
+  const au = $("au"); au.src = "/audio?" + q(); au.currentTime = 0;
+  try {                                                     // waveform from the same file
+    const buf = await (await fetch("/audio?" + q())).arrayBuffer();
+    const ac = new (window.AudioContext || window.webkitAudioContext)(); const dec = await ac.decodeAudioData(buf);
+    S.envCarry = []; appendEnvelope(dec.getChannelData(0), dec.sampleRate); ac.close();
+  } catch (e) { log("waveform unavailable: " + e); }
+  try { await au.play(); } catch (err) { log("audio could not start: " + err); stop(); return; }
+  openEvents("/stream?" + q() + "&hop=" + $("hop").value + pq());
+}
+
+// ---------------------------------------------------------------- microphone mode
+async function startMic() {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+  } catch (e) { log("microphone not available: " + e); stop(); return; }
+  const st = await (await fetch("/mic/start?save=" + ($("saveAudio").checked ? 1 : 0), { method: "POST" })).json(); sid = st.sid; $("logId").textContent = st.log_id;
+  if ($("saveAudio").checked) log("saving microphone audio to data/live_logs/" + st.log_id + ".wav");
+  const ac = new (window.AudioContext || window.webkitAudioContext)(); const rate = ac.sampleRate;
+  const code = `class Tap extends AudioWorkletProcessor { process(i) { if (i[0] && i[0][0]) this.port.postMessage(i[0][0].slice(0)); return true; } }
+                registerProcessor("tap", Tap);`;
+  await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: "application/javascript" })));
+  const src = ac.createMediaStreamSource(stream), tap = new AudioWorkletNode(ac, "tap"); src.connect(tap);
+  let out = [], pos = 0, sent = 0, peak = 0;               // linear resampling to 16 kHz
+  const ratio = rate / 16000; let prev = 0;
+  tap.port.onmessage = e => {
+    const x = e.data; appendEnvelope(x, rate);
+    for (const v of x) peak = Math.max(peak, Math.abs(v));
+    while (pos < x.length) { const i = Math.floor(pos), f = pos - i; const a = i === 0 ? prev : x[i - 1], b = x[i]; out.push(a + (b - a) * f); pos += ratio; }
+    pos -= x.length; prev = x[x.length - 1];
+  };
+  const pushTimer = setInterval(() => {                    // send every 100 ms
+    if (!out.length) return; const n = out.length, pcm = new Int16Array(n);
+    for (let i = 0; i < n; i++) pcm[i] = Math.max(-32768, Math.min(32767, Math.round(out[i] * 32767)));
+    out = []; sent += n; fetch(`/mic/push?sid=${sid}`, { method: "POST", body: pcm.buffer });
+    $("sI").textContent = peak > 0 ? (20 * Math.log10(peak)).toFixed(0) : "–"; peak = 0;
+  }, 100);
+  S.dur = null; S.micStart = performance.now();
+  mic = { stop: () => { clearInterval(pushTimer); src.disconnect(); tap.disconnect(); stream.getTracks().forEach(t => t.stop()); ac.close();
+                        fetch(`/mic/stop?sid=${sid}`, { method: "POST" }); },
+          now: () => S.envMin.length / ENV_HZ };
+  $("recInd").classList.remove("hide");
+  openEvents(`/mic/events?sid=${sid}&hop=${$("hop").value}` + pq());
+}
+
+// ---------------------------------------------------------------- events
+function openEvents(url) {
+  es = new EventSource(url);
+  es.onmessage = e => onEvent(JSON.parse(e.data));
+  es.onerror = () => { if (es) { es.close(); es = null; } };
+}
+function onEvent(m) {
+  if (m.type === "ready") {
+    if (m.duration) S.dur = m.duration; S.people = m.people; S.lookahead = m.lookahead; sid = m.sid;
+    S.box = m.box || null; S.enrolled = !!m.enrolled;
+    if (m.log_id) $("logId").textContent = m.log_id;
+    if (m.mode === "mic") log("channel normalisation " + ["off", "seed mean", "profile mean"][P.chan_norm] + ", auto-merge " + (P.merge_on ? "on" : "off"));
+    log(m.mode === "file" ? `started: ${S.people.length} people in the recording, ${m.duration.toFixed(0)} s, update every ${m.hop} s` : `microphone started, update every ${m.hop} s`);
+    return;
+  }
+  if (m.type === "end") { log("end of recording"); stop(); return; }
+  S.t = m.t; S.outEnd = m.out_end; S.ticks.push(performance.now());
+  for (const nl of m.new_lanes) { S.voices.push({ lane: nl.lane, born: nl.t, flash: performance.now() }); log(`t = ${nl.t.toFixed(1)} s: new voice ${nl.lane + 1} (profile reached 1 s of seed speech)`); }
+  for (const mg of m.merges) {
+    for (const sg of S.segs) if (sg[0] === mg.gone) sg[0] = mg.into;
+    S.voices = S.voices.filter(v => v.lane !== mg.gone); const k = S.voices.find(v => v.lane === mg.into); if (k) k.flash = performance.now();
+    log(`t = ${mg.t.toFixed(1)} s: voice ${mg.gone + 1} merged into voice ${mg.into + 1} (cosine ${mg.sim})`);
+  }
+  for (const rt of (m.retired || [])) { const v = S.voices.find(v => v.lane === rt.lane); if (v) v.retired = true; log(`t = ${rt.t.toFixed(1)} s: voice ${rt.lane + 1} dissolved by reclustering`); }
+  for (const nl of m.new_lanes) { const v = S.voices.find(v => v.lane === nl.lane); if (v) v.retired = false; }
+  S.info = m.lane_info; S.cannot = m.cannot;
+  if (m.pair_sim && m.pair_sim.length) {
+    const cl = new Set((m.cannot || []).map(c => c[0] + "-" + c[1]));
+    $("pairs").innerHTML = "Voice similarity (cosine of profiles; ✕ = heard at the same time, never merged): " + m.pair_sim.map(([a, b, v]) =>
+      `${a + 1}–${b + 1}: <b>${v.toFixed(2)}</b>${cl.has(a + "-" + b) ? " ✕" : ""}`).join(" · ");
+  }
+  for (const sd of m.seed_log) {
+    const d = document.createElement("div");
+    const col = sd.lane !== null && sd.lane !== undefined ? PAL[sd.lane % PAL.length] : "var(--unknown)";
+    const to = sd.lane !== null && sd.lane !== undefined ? `voice ${sd.lane + 1}` : `profile #${sd.profile} (${sd.profile_s} s, not yet a voice)`;
+    d.innerHTML = `<span class="sw" style="background:${col}"></span>${sd.t.toFixed(1)} s · ${sd.dur.toFixed(1)} s ${sd.kind === "long" ? "long unit" : "seed"} → ${sd.new ? "<b>new</b> " : ""}${to}` + (sd.sim >= 0 ? ` · best cosine ${sd.sim.toFixed(2)}` : "");
+    $("seedlog").prepend(d);
+  }
+  while ($("seedlog").children.length > 300) $("seedlog").lastChild.remove();
+  if (m.local && m.local.length) $("nowLocal").innerHTML = "Speakers in the last update: " + m.local.map(l => {
+    const col = l.lane >= 0 ? PAL[l.lane % PAL.length] : "var(--unknown)";
+    return `<span class="sw" style="background:${col}"></span>${l.lane >= 0 ? "voice " + (l.lane + 1) : "unknown"}` + (l.sim !== null ? ` (cosine ${l.sim.toFixed(2)})` : " (no voice yet)");
+  }).join(" · ");
+  for (const [p, a, b] of (m.psegs || [])) { S.psegs.push([p, a, b]); S.lastOn[p] = Math.max(S.lastOn[p] || -1, b); }
+  if (m.pos) S.pos = m.pos; if (m.pgroups) S.pgroups = m.pgroups;
+  if (m.names && m.names.length !== S.people.length) setPeople(m.names);
+  S.segs.push(...m.segs); S.truth.push(...m.truth); if (m.groups.length) S.groups = m.groups; S.labels = m.labels;
+  $("sV").textContent = m.voices; $("sS").textContent = m.seeds; $("sP").textContent = m.profiles;
+  $("sC").textContent = m.ms_seeds + m.ms_label;
+}
+
+// ---------------------------------------------------------------- drawing (every animation frame)
+const cv = $("cv"), ctx = cv.getContext("2d");
+function draw() {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, LANE = 24, GAP = 6, LEFT = 170, RIGHT = 16, WAVE = 56;
+  const showT = $("showTruth").checked && mode === "file";
+  const showM = mode === "mic";
+  const nV = S.voices.length + 1, nP = showT ? S.people.length : showM ? MARKS.length : 0;
+  const H = 30 + WAVE + 14 + 20 + nV * (LANE + GAP) + (showT || showM ? 34 + nP * (LANE + GAP) : 0) + (S.enrolled ? 34 + S.people.length * (LANE + GAP) : 0) + 10;
+  if (cv.height !== Math.round(H * dpr) || cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const now = mode === "mic" ? (mic ? mic.now() : S.envMin.length / ENV_HZ) : ($("au").currentTime || 0);
+  let t0 = 0, t1 = S.dur || Math.max(40, now + 2);
+  if ($("follow").checked || !S.dur) { t1 = Math.max(40, now + 2); t0 = t1 - 40; }
+  const X = t => LEFT + (t - t0) / (t1 - t0) * (W - LEFT - RIGHT);
+  const ink = css("--ink"), rule = css("--rule"), muted = css("--muted");
+  ctx.font = "11px -apple-system, sans-serif"; ctx.strokeStyle = rule; ctx.lineWidth = 1; ctx.fillStyle = muted;
+  const span = t1 - t0, stepT = span > 150 ? 30 : span > 60 ? 10 : 5;
+  for (let t = Math.ceil(t0 / stepT) * stepT; t <= t1; t += stepT) { const x = X(t); ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, H - 6); ctx.stroke(); if (x < W - 34) ctx.fillText(t + " s", x + 3, 16); }
+  // waveform lane
+  let y = 30;
+  ctx.fillStyle = ink; ctx.font = "600 12px -apple-system, sans-serif"; ctx.fillText("Audio", 12, y + WAVE / 2 + 4);
+  const mid = y + WAVE / 2, amp = WAVE / 2 - 2, n = S.envMin.length; ctx.fillStyle = css("--wave");
+  const tEnd = Math.min(now, n / ENV_HZ);
+  for (let px = Math.max(LEFT, Math.floor(X(t0))); px < Math.min(W - RIGHT, X(tEnd)); px++) {
+    const ta = t0 + (px - LEFT) / (W - LEFT - RIGHT) * span, tb = t0 + (px + 1 - LEFT) / (W - LEFT - RIGHT) * span;
+    let lo = 0, hi = 0; for (let k = Math.max(0, Math.floor(ta * ENV_HZ)); k < Math.min(n, Math.ceil(tb * ENV_HZ)); k++) { if (S.envMin[k] < lo) lo = S.envMin[k]; if (S.envMax[k] > hi) hi = S.envMax[k]; }
+    const s = v => Math.sign(v) * Math.min(1, Math.abs(v) * 2.5);           // display gain
+    ctx.fillRect(px, mid - s(hi) * amp, 1, Math.max(1, (s(hi) - s(lo)) * amp));
+  }
+  y += WAVE + 14;
+  // pipeline lanes
+  ctx.fillStyle = ink; ctx.font = "600 12px -apple-system, sans-serif"; ctx.fillText("Pipeline: anonymous voices", 12, y + 10); y += 20;
+  const lanes = [{ lane: -1, name: "unknown", color: css("--unknown") }].concat(S.voices.map(v => ({ ...v, name: `Voice ${v.lane + 1}` + (v.retired ? " (gone)" : ""), color: PAL[v.lane % PAL.length] })));
+  const lanesY = {}, laneTop = y;
+  for (const L of lanes) {
+    lanesY[L.lane] = y;
+    const fl = L.flash ? Math.max(0, 1 - (performance.now() - L.flash) / 2500) : 0;
+    if (fl > 0) { ctx.fillStyle = L.color; ctx.globalAlpha = .15 * fl; ctx.fillRect(0, y - 2, W, LANE + 4); ctx.globalAlpha = 1; }
+    ctx.fillStyle = L.color; ctx.fillRect(12, y + 5, 10, 10);
+    ctx.fillStyle = ink; ctx.font = "12px -apple-system, sans-serif"; ctx.fillText(L.name, 28, y + 14);
+    const lb = S.labels[L.lane], inf = S.info && S.info[L.lane];
+    ctx.fillStyle = muted; ctx.font = "10.5px -apple-system, sans-serif";
+    const parts = []; if (inf) parts.push(`${inf.seconds} s`); if (lb) parts.push(`≈${lb.person} ${Math.round(lb.share * 100)}%`);
+    if (parts.length) ctx.fillText(parts.join(" · "), 80, y + 14);
+    ctx.strokeStyle = rule; ctx.beginPath(); ctx.moveTo(LEFT, y + LANE + GAP / 2); ctx.lineTo(W - RIGHT, y + LANE + GAP / 2); ctx.stroke();
+    if (L.born !== undefined) { const xb = X(L.born); if (xb >= LEFT) { ctx.strokeStyle = L.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xb, y); ctx.lineTo(xb, y + LANE); ctx.stroke(); ctx.lineWidth = 1; } }
+    y += LANE + GAP;
+  }
+  for (const [lane, a, b] of S.segs) {
+    if (b < t0 || a > t1) continue; const L = lanes.find(l => l.lane === lane); if (!L) continue;
+    const xa = Math.max(LEFT, X(a)); ctx.fillStyle = L.color; ctx.fillRect(xa, lanesY[lane] + 4, Math.max(1, X(b) - xa), LANE - 8);
+  }
+  const xo = Math.max(LEFT, X(S.outEnd)), xn = X(now);             // not yet labelled: output trails the audio
+  if (xn > xo) { ctx.fillStyle = css("--bg"); ctx.globalAlpha = .6; ctx.fillRect(xo, laneTop - 2, xn - xo, nV * (LANE + GAP)); ctx.globalAlpha = 1; }
+  if (S.enrolled) {
+    y += 8; ctx.fillStyle = ink; ctx.font = "600 12px -apple-system, sans-serif"; ctx.fillText("Pipeline: people (5 s enrollment each)", 12, y + 10); y += 26;
+    const eY = {};
+    for (const p of S.people) {
+      eY[p.id] = y; ctx.fillStyle = PAL[p.id % PAL.length]; ctx.fillRect(12, y + 5, 10, 10);
+      ctx.fillStyle = ink; ctx.font = "12px -apple-system, sans-serif"; ctx.fillText(p.name, 28, y + 14);
+      ctx.strokeStyle = rule; ctx.beginPath(); ctx.moveTo(LEFT, y + LANE + GAP / 2); ctx.lineTo(W - RIGHT, y + LANE + GAP / 2); ctx.stroke(); y += LANE + GAP;
+    }
+    for (const [i, a, b] of S.psegs) { if (b < t0 || a > t1 || eY[i] === undefined) continue; const xa = Math.max(LEFT, X(a)); ctx.fillStyle = PAL[i % PAL.length]; ctx.fillRect(xa, eY[i] + 4, Math.max(1, X(b) - xa), LANE - 8); }
+  }
+  if (showT) {
+    y += 8; ctx.fillStyle = ink; ctx.font = "600 12px -apple-system, sans-serif"; ctx.fillText("Ground truth: people (display only)", 12, y + 10); y += 26;
+    const pY = {};
+    for (const p of S.people) {
+      pY[p.id] = y; ctx.fillStyle = css("--ink2"); ctx.font = "12px -apple-system, sans-serif";
+      const g = S.groups[p.id]; ctx.fillText(`${p.name}  ` + (g === undefined ? "" : g >= 0 ? `· conversation ${g}` : "· not in one"), 12, y + 15);
+      ctx.strokeStyle = rule; ctx.beginPath(); ctx.moveTo(LEFT, y + LANE + GAP / 2); ctx.lineTo(W - RIGHT, y + LANE + GAP / 2); ctx.stroke();
+      y += LANE + GAP;
+    }
+    ctx.fillStyle = css("--truth");
+    for (const [i, a, b] of S.truth) { if (b < t0 || a > t1) continue; const xa = Math.max(LEFT, X(a)); ctx.fillRect(xa, pY[i] + 6, Math.max(1, X(b) - xa), LANE - 12); }
+  }
+  if (showM) {
+    y += 8; ctx.fillStyle = ink; ctx.font = "600 12px -apple-system, sans-serif"; ctx.fillText("Your labels (keys 1-4)", 12, y + 10); y += 26;
+    const mY = [];
+    MARKS.forEach((mk, i) => { mY.push(y); ctx.fillStyle = css("--ink2"); ctx.font = "12px -apple-system, sans-serif"; ctx.fillText(`${mk.key} · ${mk.name}`, 12, y + 15);
+      ctx.strokeStyle = rule; ctx.beginPath(); ctx.moveTo(LEFT, y + LANE + GAP / 2); ctx.lineTo(W - RIGHT, y + LANE + GAP / 2); ctx.stroke(); y += LANE + GAP; });
+    const bars = S.marks.concat(MARKS.map((mk, i) => mk.on ? [i, mk.since, now] : null).filter(Boolean));
+    for (const [i, a, b] of bars) { if (b < t0 || a > t1) continue; const xa = Math.max(LEFT, X(a)); ctx.fillStyle = MCOL[i]; ctx.fillRect(xa, mY[i] + 6, Math.max(1, X(b) - xa), LANE - 12); }
+  }
+  ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xn, 22); ctx.lineTo(xn, H - 6); ctx.stroke(); ctx.lineWidth = 1;
+  $("sT").textContent = now.toFixed(1);
+  $("sL").textContent = S.t ? Math.max(0, now - S.outEnd).toFixed(2) : "–";
+  const nowMs = performance.now(); S.ticks = S.ticks.filter(t => nowMs - t < 2000); $("sU").textContent = (S.ticks.length / 2).toFixed(1);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// ---------------------------------------------------------------- graph view: who talks to whom, where
+const gv = $("gv"), gx = gv.getContext("2d");
+function activeTruth(t) { const on = new Set(); for (const [i, a, b] of S.truth) if (a <= t && b >= t) on.add(i); return on; }
+function drawGraph() {
+  const has = S.pos && S.box && S.people.length;
+  $("graphWrap").classList.toggle("hide", !has);
+  if (has) {
+    const dpr = window.devicePixelRatio || 1, W = gv.clientWidth, H = 380, pad = 46, cols = mode === "mic" || $("showTruth").checked ? 2 : 1;
+    if (gv.height !== Math.round(H * dpr) || gv.width !== Math.round(W * dpr)) { gv.width = Math.round(W * dpr); gv.height = Math.round(H * dpr); gv.style.height = H + "px"; }
+    gx.setTransform(dpr, 0, 0, dpr, 0, 0); gx.clearRect(0, 0, W, H);
+    const ink = css("--ink"), muted = css("--muted"), rule = css("--rule"), t = S.outEnd;
+    const [x0, y0, x1, y1] = S.box, cw = W / cols;
+    const sc = Math.min((cw - 2 * pad) / Math.max(0.5, x1 - x0), (H - 2 * pad - 20) / Math.max(0.5, y1 - y0));
+    const views = [{ title: "Pipeline: positions → groups, audio → who speaks", groups: S.pgroups, on: p => t - (S.lastOn[p] ?? -9) < 0.35 }];
+    if (mode === "mic") views.push({ title: "Your key labels (who is speaking now)", groups: S.pgroups, on: p => MARKS.some(mk => mk.on && mk.name === S.people[p].name) });
+    else if (cols === 2) { const tru = activeTruth(t); views.push({ title: "Ground truth (same moment)", groups: S.groups, on: p => tru.has(p) }); }
+    views.forEach((v, k) => {
+      const ox = k * cw + (cw - (x1 - x0) * sc) / 2, oy = 28 + (H - 28 - (y1 - y0) * sc) / 2;
+      const P = i => { const q = S.pos[i]; return q && q[0] !== null ? [ox + (q[0] - x0) * sc, oy + (q[1] - y0) * sc] : null; };
+      if (k === 0) GT = { ox, oy, sc, x0, y0, P };
+      if (mode === "mic") { gx.strokeStyle = rule; gx.strokeRect(ox, oy, (x1 - x0) * sc, (y1 - y0) * sc); }
+      gx.fillStyle = ink; gx.font = "600 12.5px -apple-system, sans-serif"; gx.fillText(v.title, k * cw + 14, 18);
+      if (k) { gx.strokeStyle = rule; gx.beginPath(); gx.moveTo(k * cw, 8); gx.lineTo(k * cw, H - 8); gx.stroke(); }
+      gx.strokeStyle = muted; gx.lineWidth = 3; gx.globalAlpha = .55;                       // same conversation: lines
+      for (let i = 0; i < S.people.length; i++) for (let j = i + 1; j < S.people.length; j++) {
+        if (!v.groups || v.groups[i] === undefined || v.groups[i] < 0 || v.groups[i] !== v.groups[j]) continue;
+        const a = P(i), b = P(j); if (!a || !b) continue; gx.beginPath(); gx.moveTo(...a); gx.lineTo(...b); gx.stroke();
+      }
+      gx.globalAlpha = 1; gx.lineWidth = 1;
+      for (const p of S.people) {
+        const c = P(p.id); if (!c) continue; const col = PAL[p.id % PAL.length], lit = v.on(p.id);
+        if (lit) { gx.fillStyle = col; gx.globalAlpha = .22; gx.beginPath(); gx.arc(...c, 27, 0, 2 * Math.PI); gx.fill(); gx.globalAlpha = 1; }
+        gx.beginPath(); gx.arc(...c, 15, 0, 2 * Math.PI); gx.fillStyle = lit ? col : css("--panel"); gx.fill();
+        gx.strokeStyle = col; gx.lineWidth = 2.5; gx.stroke(); gx.lineWidth = 1;
+        gx.fillStyle = lit ? "#fff" : ink; gx.font = "600 12px -apple-system, sans-serif"; gx.textAlign = "center"; gx.fillText(p.name, c[0], c[1] + 4); gx.textAlign = "left";
+      }
+    });
+    gx.fillStyle = muted; gx.font = "11px -apple-system, sans-serif";
+    gx.fillText(`t = ${t.toFixed(1)} s (output trails the audio by about 1 s) · lit = speaking · lines = same conversation · 1 m = ${sc.toFixed(0)} px` + (mode === "mic" ? " · drag the dots on the left to where people stand (room 5 × 4 m)" : ""), 14, H - 10);
+  }
+  requestAnimationFrame(drawGraph);
+}
+requestAnimationFrame(drawGraph);
+let GT = null, dragI = -1;                                    // dragging people (microphone mode)
+function gpt(e) { const r = gv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+gv.addEventListener("mousedown", e => {
+  if (mode !== "mic" || !GT) return; const [x, y] = gpt(e);
+  dragI = S.people.findIndex(p => { const c = GT.P(p.id); return c && Math.hypot(c[0] - x, c[1] - y) < 20; });
+});
+gv.addEventListener("mousemove", e => {
+  if (dragI < 0) return; const [x, y] = gpt(e), [x0, y0, x1, y1] = S.box;
+  S.micPos[dragI] = [Math.min(x1, Math.max(x0, GT.x0 + (x - GT.ox) / GT.sc)), Math.min(y1, Math.max(y0, GT.y0 + (y - GT.oy) / GT.sc))];
+});
+window.addEventListener("mouseup", () => { if (dragI >= 0) { dragI = -1; postPositions(); } });
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "fill": {
+    "automatic-gradient": "srgb:0.43000,0.22000,0.86000,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "wave.png",
+          "name": "wave",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "layers": [
+        {
+          "image-name": "nodes.png",
+          "name": "nodes",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.4
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.4
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}
