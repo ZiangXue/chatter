@@ -118,7 +118,7 @@ def main():
         cos.append(float(a @ b / np.linalg.norm(a) / np.linalg.norm(b)))
     print("wespeaker: cosine torch vs Core ML at 0.5/1/2/5/10/25 s:", np.round(cos, 5))
     # reference fbank for the Swift check (fbank_check.swift), written outside the app bundle
-    ref = S.DATA / "ios_ref"; ref.mkdir(exist_ok=True)
+    ref = Path(__file__).resolve().parent / "checks" / "ref"; ref.mkdir(exist_ok=True)
     x[:2 * FS].astype("<f4").tofile(ref / "fbank_in.f32")
     fb(x[:2 * FS]).numpy()[0].astype("<f4").tofile(ref / "fbank_out.f32")
 

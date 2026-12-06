@@ -1,0 +1,121 @@
+# Reproducing the results
+
+How to inspect the work and reproduce its main results from a fresh clone. Sections 2 and 3 need no dataset and no account.
+Section 6 lists exactly what is **not** in the repository, why, and what that means for reproducibility.
+
+Branch with the final work: `interaction` (the phases before it are in `feasibility/`, `multispeaker/`, `simulation/`).
+
+## 1. Tested environment
+
+| Part | Version |
+|---|---|
+| macOS | Darwin 27.2 (the machine the work was done on) |
+| Xcode / XcodeGen | Xcode 27.2; XcodeGen 2.49 only if `project.yml` is changed (the generated project is committed) |
+| Python | 3.13 in a venv; packages in `interaction/requirements.txt` (`feasibility/requirements.txt` for that phase) |
+| Devices (app) | iPhone 15 Pro Max (LiDAR) and iPad Pro 12.9" 5th gen (M1), both iOS 27.2 |
+| Accounts | A free Apple ID in Xcode is enough to run the app on a device (apps expire after 7 days). The Python pipeline needs a Hugging Face account that accepted the conditions of `pyannote/speaker-diarization-community-1` (CC BY 4.0; the form only asks for contact details) |
+
+Not tested: Linux and Windows, other Xcode versions, other devices, a fresh Python environment built from `requirements.txt`
+(the versions are those of the environment the results were produced in).
+Set `PYANNOTE_METRICS_ENABLED=0` to stop pyannote from sending usage metrics.
+
+## 2. Smoke tests (about 10 minutes, no data, no accounts)
+
+Run from `interaction/ios/`. They were run from a fresh `git clone` of the `interaction` branch.
+
+**a) The app builds from the clone** (no signing):
+```
+xcodebuild -project ChatterLive.xcodeproj -scheme ChatterLive -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+```
+Expected: `BUILD SUCCEEDED`; the app bundle contains `Segmentation.mlmodelc`, `WeSpeaker.mlmodelc`, `positions_g.json`.
+To run it on a device, choose your own team under Signing & Capabilities.
+
+**b) Fbank, clustering, matching and the positional group model in Swift agree with Python:**
+```
+swiftc -O ChatterLive/Fbank.swift checks/fbank/main.swift -o /tmp/fbank_check && /tmp/fbank_check checks/ref
+swiftc -O ChatterLive/Cluster.swift checks/cluster/main.swift -o /tmp/cluster_check
+/tmp/cluster_check checks/ref/cluster_cases.json /tmp/cluster_out.json ChatterLive/Models/positions_g.json
+python checks/cluster/compare.py checks/ref/cluster_cases.json /tmp/cluster_out.json
+```
+Expected: fbank max abs error about 2.8e-4; clustering `30 / 30`, Hungarian `30 / 30`, G partitions `30 / 30`.
+
+**c) The whole Swift engine reproduces the Python engine on a 5-minute recording** (Core ML models and the committed reference clip):
+```
+mkdir -p /tmp/models && for m in Segmentation WeSpeaker; do xcrun coremlcompiler compile ChatterLive/Models/$m.mlpackage /tmp/models; done
+cp ChatterLive/Models/powerset.json /tmp/models/
+swiftc -O ChatterLive/Fbank.swift ChatterLive/Cluster.swift ChatterLive/SpeechModels.swift ChatterLive/Engine.swift checks/engine/main.swift -o /tmp/engine_check
+/tmp/engine_check /tmp/models checks/ref cpp_long_0      # about 7 s on the development Mac; overwrites checks/ref/engine_cpp_long_0_swift.json
+python checks/engine/compare.py checks/ref cpp_long_0
+```
+Expected: enrolled-person frames identical `1.0000` (5319 lit frames in both); self-built voices 3 vs 3, identical after lane mapping `1.0000`.
+(`xcrun` and `swiftc` need `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` if `xcode-select` points to the Command Line Tools.)
+
+## 3. The complete ChatterLive inference pipeline
+
+Everything needed to run it is in the repository.
+
+| Stage | Where |
+|---|---|
+| Positions from the iPhone (ARKit camera + LiDAR, Vision upper bodies, floor tracking with re-identification) | `interaction/ios/ChatterLive/PeopleTracker.swift` |
+| iPhone to iPad link (MultipeerConnectivity), command channel, file transfer | `Link.swift` |
+| Microphone, 5-30 s enrollment, both pipelines, graph, recording sessions, export | `Mic.swift`, `Hub.swift`, `RawRecorder.swift`, `SessionRecorder.swift` |
+| Speech models: segmentation + WeSpeaker embedding (Core ML) | `Models/*.mlpackage`, `SpeechModels.swift`, `Fbank.swift` |
+| Engine (enrollment pipeline and self-built voice profiles), clustering, positional G | `Engine.swift`, `Cluster.swift`, `Models/positions_g.json` |
+| Playback of a recorded session through a fresh engine | `Playback.swift` |
+| Python reference of the engine, the live viewer and the evaluation | `interaction/live/engine.py`, `groups.py`, `app.py`, `eval_graph.py` |
+| Model conversion (PyTorch to Core ML) and its checks | `interaction/ios/convert_models.py`, `checks/` |
+
+The converted models are committed (CC BY 4.0, credits and changes in `ChatterLive/Models/NOTICE.md`). To regenerate them from the
+original weights: `python convert_models.py` (needs the Hugging Face access above and `interaction/data/long_clips`, see section 6).
+
+Python reference engine, live viewer: see `interaction/live/` (`python app.py 8765`, then open http://localhost:8765); it needs the
+Hugging Face access and, for file replay, a recording.
+
+## 4. Reproducing the results by phase
+
+| Phase | What reproduces | How | Needs |
+|---|---|---|---|
+| `interaction/` synthetic dataset and baselines (README sections 6-7) | dataset, baselines, diarization ladder, enrollment results | `python interaction/get_data.py --what all` (public data, about 7.5 GB), download SALSA by hand (see the script header), then run notebooks `00` to `11` in order. Random seeds are set in the code; the exact reruns of every notebook from an empty `data/` were **not** repeated | Hugging Face access, GPU not required, disk about 14 GB for data and caches |
+| `interaction/ios` | parity of the iOS port | section 2 | nothing |
+| `feasibility/` | single-speaker localisation from three phones (README results) | `feasibility/experiment/*.ipynb` on the committed phone recordings and positions in `presets/apartment/dataset/`; the 3-channel WAVs are rebuilt with `python tools/make_wav.py presets/apartment/dataset/session1 ...` (needs `ffmpeg`); results and trained models are also committed | `feasibility/requirements.txt` |
+| `multispeaker/` | two-speaker hallway analyses | needs the raw recordings, which are not in git (section 6); steps and checksums in `multispeaker/README.md` | the recordings |
+| `simulation/` | acoustic digital twin and multi-group scenes | notebooks `01` to `03`; the calibration reads `multispeaker/data/audio_4ch.wav` and `multispeaker/hallway/`, so it needs the private recordings (not tested without them) | the multispeaker recordings for calibration |
+| On-device recording sessions (hub Record button) | none yet: raw data of the final recording session is not in git | see below | iPhone + iPad |
+
+**Recording a session with the app.** Open ChatterLive on both devices (iPad becomes the hub, iPhone the sensor), press Record on the
+iPad, enroll people, follow the phases listed in the panel, press Stop. Export from the Sessions list (the iPhone files come over
+the link), or copy `Documents/session_<id>/` with `xcrun devicectl device copy from --device <udid> --domain-type appDataContainer
+--domain-identifier edu.m202a.chatter.live --source Documents/session_<id> --destination <dir>`. File formats are described at the top
+of `ios/ChatterLive/RawRecorder.swift` (video HEVC, LiDAR depth as per-frame deflate blobs, poses and detections as JSONL, audio as WAV).
+
+## 5. Where the main numbers come from
+
+Each number in the READMEs points to its notebook: `interaction/README.md` section 7 (baselines and the ladder), the
+`interaction/figures/` plots, `feasibility/README.md` (phone ablation, temporal smoothing, zones), `multispeaker/README.md` (two-speaker
+analyses), `simulation/README.md` (twin calibration, multi-group scenes, 85% talking-group result) and `interaction/ios/README.md`
+(port parity: section 2 above). The notebooks are saved with their outputs.
+
+## 6. What is not in the repository
+
+| Item | Size | In git? | Why | How to get it / consequence |
+|---|---|---|---|---|
+| AMI headset audio (35 meetings, 140 files), AMI annotations | about 6.2 GB | no | public, CC BY 4.0, too large | `interaction/get_data.py` (download links checked; the full 6 GB download was not repeated) |
+| LibriSpeech dev-clean and test-clean | about 0.5 GB | no | public, CC BY 4.0, too large | `interaction/get_data.py` |
+| SALSA annotations and badge data | about 0.4 GB | no | CC BY-NC-SA 3.0, and I found no direct link that can be fetched automatically | download by hand from http://tev.fbk.eu/salsa |
+| Synthetic clips, stems, caches (`synth_clips`, `long_clips`, `stems`, `solo_cache`, `emb_cache`, `diar_cache`, `student_extra`, `spatial`) | about 3 GB | no | generated, derived from the public data above | regenerated by notebooks `00` to `11`; one 5-minute clip is committed in `ios/checks/ref/` |
+| Raw hallway recordings (4 devices, `multispeaker/data/`) and camera frames/video | about 0.4 GB | no | voices and faces of other people | `multispeaker/hallway/recordings.sha256` lists the checksums; shared with the instructor by a drive link (to be added to the submission). Results that use them (`multispeaker/`, calibration in `simulation/`) cannot be reproduced from the repository alone; derived tracks, grids and sync files are committed |
+| Camera frames, unblurred video, camera credentials of `feasibility/` | | no | faces and credentials | blurred samples are committed; the phone recordings and positions are committed |
+| 3-channel WAVs of `feasibility/` | | no | 2.3x the size of the committed m4a | rebuilt with `tools/make_wav.py` |
+| Live-viewer logs with microphone recordings (`interaction/data/live_logs`) | 6 MB | no | contains voices recorded at the microphone | not needed for any result |
+| Hugging Face token | | never | secret | log in with your own account |
+| Raw data of the final on-device recording session (video, LiDAR depth, audio of the participants) | | no | faces and voices of participants | not shareable; the app writes them to the devices only. Analysis outputs (numbers, plots) will be committed, the raw files cannot be reproduced without repeating the recording |
+| Core ML models | 31 MB | **yes** | CC BY 4.0, redistribution allowed with credit | `ios/ChatterLive/Models/NOTICE.md` |
+
+## 7. Known limitations of this repository
+
+- The on-device recording, export and playback features were written last; they were exercised on one short test session, not on a
+  full multi-person session. The inference parity (section 2) is verified; real-room accuracy with four or more people is not evaluated.
+- Full reruns of all notebooks from empty data folders, and `pip install -r interaction/requirements.txt` into a clean environment,
+  were not repeated for this submission.
+- The multispeaker and simulation-calibration results depend on private recordings (section 6).
+- The app needs a device signed with your own Apple ID; free-account builds expire after 7 days.

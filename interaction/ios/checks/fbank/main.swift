@@ -1,4 +1,4 @@
-// Mac check of Fbank.swift against PyTorch (reference written by convert_models.py to data/ios_ref/).
+// Mac check of Fbank.swift against PyTorch (reference written by convert_models.py to checks/ref/).
 // Run: swiftc -O ChatterLive/Fbank.swift checks/fbank/main.swift -o /tmp/fbank_check && /tmp/fbank_check <ref dir>
 import Foundation
 
