@@ -17,9 +17,12 @@ struct PosPerson: Codable {
 }
 
 struct LinkMessage: Codable {
-    var kind: String      // "pos", "ping", "pong"
+    var kind: String      // "pos", "ping", "pong", "rec_start", "rec_stop", "mark", "status"
     var t: Double         // sender clock (s)
     var people: [PosPerson]?
+    var s: String? = nil  // rec_start: session id; mark: label; status: text
+    var fov: Float? = nil // pos: horizontal field of view of the sensor's camera / LiDAR (degrees)
+    var t2: Double? = nil // pong: the sensor's clock when it received the ping (for offline clock offset estimation)
 }
 
 final class Link: NSObject, ObservableObject, MCSessionDelegate, MCNearbyServiceAdvertiserDelegate, MCNearbyServiceBrowserDelegate {
@@ -33,8 +36,15 @@ final class Link: NSObject, ObservableObject, MCSessionDelegate, MCNearbyService
 
     /// hub: latest positions and their arrival time on the hub clock (CACurrentMediaTime)
     @Published var people: [PosPerson] = []
+    @Published var fovDeg: Float? = nil
     var lastArrival: Double = 0
-    var onPositions: (([PosPerson], Double) -> Void)?
+    var onPositions: (([PosPerson], Double, Double) -> Void)?       // people, arrival (hub clock), sender clock
+    var onSync: ((Double, Double, Double) -> Void)?                 // hub: ping sent, pong received (hub clock), sensor clock
+    var onCommand: ((LinkMessage) -> Void)?                          // sensor: rec_start / rec_stop / mark from the hub
+    var onStatus: ((String) -> Void)?                                // hub: status text from the sensor
+    var onManifest: ((String) -> Void)?                              // hub: JSON file list of a session on the sensor
+    var onResourceStart: ((String, Progress) -> Void)?               // hub: a file from the sensor starts arriving
+    var onResource: ((String, URL?, Error?) -> Void)?                // hub: a file arrived (move it before returning)
 
     private let me: MCPeerID
     private let session: MCSession
@@ -64,8 +74,29 @@ final class Link: NSObject, ObservableObject, MCSessionDelegate, MCNearbyService
         }
     }
 
-    func sendPositions(_ ps: [PosPerson]) {
-        send(LinkMessage(kind: "pos", t: CACurrentMediaTime(), people: ps), reliable: false)
+    func sendPositions(_ ps: [PosPerson], fov: Float? = nil) {
+        send(LinkMessage(kind: "pos", t: CACurrentMediaTime(), people: ps, fov: fov), reliable: false)
+    }
+
+    /// hub -> sensor: "rec_start" (s = session id), "rec_stop", "mark" (s = label)
+    func command(_ kind: String, _ s: String? = nil) {
+        send(LinkMessage(kind: kind, t: CACurrentMediaTime(), people: nil, s: s), reliable: true)
+    }
+
+    /// sensor -> hub: list of the files of a session, JSON [{"n": name, "b": bytes}] (or "busy")
+    func sendManifest(_ json: String) {
+        send(LinkMessage(kind: "manifest", t: CACurrentMediaTime(), people: nil, s: json), reliable: true)
+    }
+
+    /// sensor -> hub: one file as a resource transfer (large files are fine)
+    func sendFile(_ url: URL, name: String, done: @escaping (Error?) -> Void) {
+        guard let peer = session.connectedPeers.first else { done(NSError(domain: "link", code: 1)); return }
+        session.sendResource(at: url, withName: name, toPeer: peer) { err in done(err) }
+    }
+
+    /// sensor -> hub
+    func sendStatus(_ text: String) {
+        send(LinkMessage(kind: "status", t: CACurrentMediaTime(), people: nil, s: text), reliable: true)
     }
 
     private func send(_ m: LinkMessage, reliable: Bool) {
@@ -77,13 +108,10 @@ final class Link: NSObject, ObservableObject, MCSessionDelegate, MCNearbyService
 
     func session(_ session: MCSession, peer peerID: MCPeerID, didChange state: MCSessionState) {
         DispatchQueue.main.async {
-            switch state {
-            case .connected: self.connected = peerID.displayName
-            case .notConnected:
-                if self.connected == peerID.displayName { self.connected = nil }
-                if self.role == .hub { self.browser?.stopBrowsingForPeers(); self.browser?.startBrowsingForPeers() }
-            default: break
-            }
+            // The truth is the session's list of connected peers. (A restarted sensor app has the same display name: the
+            // late "not connected" of its old peer must not clear the status of the new, live connection.)
+            self.connected = self.session.connectedPeers.first?.displayName
+            if state == .notConnected, self.role == .hub { self.browser?.stopBrowsingForPeers(); self.browser?.startBrowsingForPeers() }
         }
     }
 
@@ -92,20 +120,31 @@ final class Link: NSObject, ObservableObject, MCSessionDelegate, MCNearbyService
         guard let m = try? JSONDecoder().decode(LinkMessage.self, from: data) else { return }
         switch m.kind {
         case "ping":
-            send(LinkMessage(kind: "pong", t: m.t, people: nil), reliable: true)
+            send(LinkMessage(kind: "pong", t: m.t, people: nil, t2: now), reliable: true)
         case "pong":
+            onSync?(m.t, now, m.t2 ?? -1)
             DispatchQueue.main.async { self.rttMs = (now - m.t) * 1000 }
+        case "rec_start", "rec_stop", "mark", "send_session":
+            onCommand?(m)
+        case "manifest":
+            onManifest?(m.s ?? "")
+        case "status":
+            onStatus?(m.s ?? "")
         case "pos":
             let ps = m.people ?? []
-            onPositions?(ps, now)
-            DispatchQueue.main.async { self.people = ps; self.lastArrival = now; self.received += 1 }
+            onPositions?(ps, now, m.t)
+            DispatchQueue.main.async { self.people = ps; self.lastArrival = now; self.received += 1; if let f = m.fov, f > 0 { self.fovDeg = f } }
         default: break
         }
     }
 
     func session(_ session: MCSession, didReceive stream: InputStream, withName streamName: String, fromPeer peerID: MCPeerID) {}
-    func session(_ session: MCSession, didStartReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, with progress: Progress) {}
-    func session(_ session: MCSession, didFinishReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, at localURL: URL?, withError error: Error?) {}
+    func session(_ session: MCSession, didStartReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, with progress: Progress) {
+        onResourceStart?(resourceName, progress)
+    }
+    func session(_ session: MCSession, didFinishReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, at localURL: URL?, withError error: Error?) {
+        onResource?(resourceName, localURL, error)
+    }
 
     // MARK: advertiser (sensor): accept the hub
 

@@ -7,6 +7,19 @@ On-device version of the live graph: people placed by position, a node lights wh
 
 The role is picked by device type (iPad = hub, iPhone = sensor). No audio or video is stored; logs in the app's Documents folder hold positions and labels only.
 
+## Recording sessions, export, playback
+
+The hub's **Record** button starts one explicit session on both devices (the iPhone is commanded over the link). Files stay in each app's Documents folder, never in git.
+
+- **iPad** (`session_<id>/`): hub microphone (16 kHz WAV), every enrollment clip, all events (inference steps with timings and thermal state, enrollments, bindings, phases, solo turns, positions received, clock-sync pings), the sync beacon template.
+- **iPhone** (same session id): camera video (HEVC, ~30 fps), LiDAR depth and confidence (~10 Hz, raw maps, deflate per frame), camera poses and intrinsics, Vision detections and tracker output (5 Hz), microphone audio, battery and thermal log.
+- **Time alignment**: a beacon (three chirps) is played by the iPad at start and end; both microphones record it, and ping/pong tuples give a second clock-offset estimate.
+- **Protocol**: seven phases (beacon, enrollment, automatic solo round-robin, two pairs, swapped pairs, all four, end beacon); names and pairings are logged, so ground truth needs no hand labelling.
+- **Export**: the hub pulls the iPhone's files over the link (only missing files), zips the session and opens the share sheet; the files also show up in Files > On My iPad > Chatter.
+- **Playback**: a recorded session is replayed in real time through a fresh engine (enrollments, positions, groups, lit nodes); read-only, nothing is saved.
+
+Voices and faces are in these recordings: they are not committed. `make_icon.py` builds the layered app icon.
+
 ## Parity with the Python pipeline
 
 All checks run on the Mac (`checks/`), against `live/engine.py` and the notebooks' models:

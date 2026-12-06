@@ -1,5 +1,6 @@
 import ARKit
 import SceneKit
+import AVFoundation
 import SwiftUI
 
 @main
@@ -33,6 +34,7 @@ struct RootView: View {
 struct SensorView: View {
     @StateObject private var tracker = PeopleTracker()
     @StateObject private var link = Link(role: .sensor)
+    @StateObject private var session = SensorSession()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -41,6 +43,8 @@ struct SensorView: View {
                 Text(link.connected.map { "→ \($0)" } ?? "waiting for hub").font(.caption)
                     .foregroundColor(link.connected == nil ? .orange : .green)
                 Spacer()
+                Text(session.recording ? "● " + session.info : "recording is started from the iPad")
+                    .font(.caption.monospaced()).foregroundColor(session.recording ? .red : .gray).lineLimit(1)
                 Text(tracker.status).font(.caption.monospaced())
                 Text(String(format: "%.1f Hz", tracker.rate)).font(.caption.monospaced()).frame(width: 60)
             }
@@ -62,7 +66,8 @@ struct SensorView: View {
                     .onAppear { tracker.viewportSize = g.size }
                     .onChange(of: g.size) { _, s in tracker.viewportSize = s }
                 }
-                FloorMap(dots: tracker.people.map { MapDot(id: $0.id, label: "P\($0.id)", right: $0.local.x, fwd: $0.local.y, visible: $0.visible) })
+                FloorMap(dots: tracker.people.map { MapDot(id: $0.id, label: "P\($0.id)", right: $0.local.x, fwd: $0.local.y, visible: $0.visible) },
+                         fovDeg: tracker.fovDeg)
                     .frame(width: 300)
                     .background(Color(white: 0.08))
             }
@@ -70,7 +75,20 @@ struct SensorView: View {
         .background(Color.black).foregroundColor(.white)
         .onAppear {
             tracker.onUpdate = { [weak link] ps in
-                link?.sendPositions(ps.map { PosPerson(id: $0.id, x: $0.floor.x, z: $0.floor.y, right: $0.local.x, fwd: $0.local.y, vis: $0.visible) })
+                link?.sendPositions(ps.map { PosPerson(id: $0.id, x: $0.floor.x, z: $0.floor.y, right: $0.local.x, fwd: $0.local.y, vis: $0.visible) }, fov: tracker.fovDeg)
+            }
+            tracker.raw = session.raw
+            session.sendStatus = { [weak link] t in link?.sendStatus(t) }
+            link.onCommand = { m in
+                DispatchQueue.main.async {
+                    switch m.kind {
+                    case "rec_start": session.begin(m.s ?? "unnamed")
+                    case "rec_stop": session.end()
+                    case "mark": session.mark(m.s ?? "")
+                    case "send_session": session.sendSession(m.s ?? "", link)
+                    default: break
+                    }
+                }
             }
             tracker.start(); link.start()
             UIApplication.shared.isIdleTimerDisabled = true
@@ -94,6 +112,19 @@ struct CameraView: UIViewRepresentable {
 
 // MARK: - floor map
 
+/// One fixed colour per enrolled person (same on the map and in the lists); green / grey are kept for people without a name.
+enum PersonColor {
+    static let palette: [Color] = [
+        Color(red: 1.00, green: 0.55, blue: 0.10),   // orange
+        Color(red: 0.20, green: 0.80, blue: 1.00),   // cyan
+        Color(red: 1.00, green: 0.40, blue: 0.70),   // pink
+        Color(red: 0.65, green: 0.45, blue: 1.00),   // purple
+        Color(red: 1.00, green: 0.30, blue: 0.30),   // red
+        Color(red: 0.35, green: 0.50, blue: 1.00)]   // blue
+    static func of(_ i: Int) -> Color { palette[((i % palette.count) + palette.count) % palette.count] }
+    static let voice = Color.white                    // self-built voice that matches nobody
+}
+
 struct MapDot {
     var id: Int
     var label: String
@@ -102,6 +133,7 @@ struct MapDot {
     var visible: Bool
     var lit: Bool = false
     var group: Int? = nil
+    var color: Color? = nil   // set for an enrolled person: grey + this edge while silent, filled with it while speaking
 }
 
 /// Top-down view relative to the position sensor (bottom centre, looking up). Grid every 1 m.
@@ -110,6 +142,8 @@ struct FloorMap: View {
     let dots: [MapDot]
     var showDistances = true
     var selected: Int? = nil
+    var fovDeg: Float? = nil          // draws the camera / LiDAR coverage wedge when known
+    var rangeM: Float = 5             // LiDAR depth range (nominal, about 5 m)
     var onTap: ((Int) -> Void)? = nil
     let spanX: Float = 8
     let spanY: Float = 7
@@ -133,6 +167,19 @@ struct FloorMap: View {
                         ctx.stroke(l, with: .color(.white.opacity(0.12)), lineWidth: 1)
                     }
                     let o = pt(0, 0)
+                    if let f = fovDeg, f > 0 {
+                        let h = Double(f) / 2 * .pi / 180
+                        var w = Path(); w.move(to: o)
+                        for k in 0...40 {
+                            let a = -h + 2 * h * Double(k) / 40
+                            w.addLine(to: pt(rangeM * Float(sin(a)), rangeM * Float(cos(a))))
+                        }
+                        w.closeSubpath()
+                        ctx.fill(w, with: .color(.cyan.opacity(0.07)))
+                        ctx.stroke(w, with: .color(.cyan.opacity(0.6)), style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                        ctx.draw(Text(String(format: "LiDAR ≈ %.0f m, %.0f°", rangeM, f)).font(.caption2).foregroundColor(.cyan),
+                                 at: CGPoint(x: pt(0, rangeM).x, y: pt(0, rangeM).y - 10))
+                    }
                     ctx.fill(Path(CGRect(x: o.x - 8, y: o.y - 5, width: 16, height: 10)), with: .color(.blue))
                     for i in dots.indices {
                         for j in dots.indices where j > i {
@@ -153,10 +200,12 @@ struct FloorMap: View {
                         let c = pt(d.right, d.fwd)
                         let r: CGFloat = d.lit ? 22 : 15
                         if d.lit {
-                            ctx.fill(Path(ellipseIn: CGRect(x: c.x - 34, y: c.y - 34, width: 68, height: 68)), with: .color(.yellow.opacity(0.25)))
+                            ctx.fill(Path(ellipseIn: CGRect(x: c.x - 34, y: c.y - 34, width: 68, height: 68)), with: .color((d.color ?? .yellow).opacity(0.3)))
                         }
-                        let col: Color = d.lit ? .yellow : (d.visible ? .green : .gray)
-                        ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(col))
+                        let col: Color = d.lit ? (d.color ?? .yellow) : (d.color != nil ? .gray : (d.visible ? .green : .gray))
+                        let disc = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+                        ctx.fill(disc, with: .color(col))
+                        if !d.lit, d.visible, let pc = d.color { ctx.stroke(disc, with: .color(pc), lineWidth: 4) }
                         if d.id == selected {
                             ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r - 5, y: c.y - r - 5, width: 2 * r + 10, height: 2 * r + 10)), with: .color(.white), lineWidth: 2)
                         }

@@ -11,7 +11,8 @@ final class Mic {
 
     func start() throws {
         let s = AVAudioSession.sharedInstance()
-        try s.setCategory(.record, mode: .measurement, options: [])
+        // playAndRecord (not record) so the hub can play an enrollment back for debugging.
+        try s.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker])
         try s.setActive(true)
         let input = engine.inputNode
         let inFmt = input.outputFormat(forBus: 0)

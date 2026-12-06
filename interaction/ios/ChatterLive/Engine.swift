@@ -97,6 +97,21 @@ final class Engine {
 
     // MARK: profiles
 
+    /// Display only: for every self-built voice (lane) the closest enrolled person by cosine between the voice's centroid and
+    /// the person's enrollment embedding. Does not change any decision of the two pipelines. Call on the engine queue.
+    func laneMatches() -> [Int: (person: Int, sim: Float)] {
+        var out: [Int: (person: Int, sim: Float)] = [:]
+        guard !enroll.isEmpty else { return out }
+        for (lane, pi) in lanes where pi < profiles.count && !profiles[pi].dead && !profiles[pi].seeds.isEmpty {
+            let p = profiles[pi]
+            let c = Vec.unit(Vec.scale(p.sum, 1 / Float(p.seeds.count)))
+            var best: (person: Int, sim: Float) = (-1, -1)
+            for (i, e) in enroll.enumerated() { let sim = Vec.dot(c, e); if sim > best.sim { best = (i, sim) } }
+            out[lane] = best
+        }
+        return out
+    }
+
     private func emb(_ w: [Float]) -> [Float]? {
         let t0 = CFAbsoluteTimeGetCurrent(); defer { msEmb += (CFAbsoluteTimeGetCurrent() - t0) * 1000 }
         return m.embed(w)

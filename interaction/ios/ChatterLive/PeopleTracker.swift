@@ -1,7 +1,8 @@
 // People positions on the floor from the camera + LiDAR (ARKit).
 // Vision finds upper bodies in the camera image; the LiDAR depth inside each box gives a 3D point;
 // ARKit's world frame is metric and gravity aligned (y up), so (x, z) is the position on the floor.
-// No calibration and no video kept: only floor positions are published and logged.
+// No calibration. Outside a recording session only floor positions are published and logged; during a session the
+// raw frames, LiDAR depth and tracker detections are also written by RawRecorder.
 import ARKit
 import Foundation
 import Vision
@@ -25,8 +26,10 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
     @Published var detections: [Detection] = []
     @Published var status = "starting"
     @Published var rate: Double = 0
+    @Published var fovDeg: Float = 0                     // horizontal field of view of the camera / LiDAR depth, from the intrinsics
 
     let session = ARSession()
+    var raw: RawRecorder?                                // set by the sensor session
     var onUpdate: (([Person]) -> Void)?                 // called at 5 Hz on the tracker queue (sensor -> hub link)
     var viewportSize = CGSize(width: 1, height: 1)    // set by the camera view
 
@@ -37,6 +40,12 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
     private let period: TimeInterval = 0.2             // 5 Hz
     private let holdS: TimeInterval = 4                 // keep an occluded person this long
     private let matchM: Float = 1.0                     // max jump between ticks for the same person
+    // People who left the camera / LiDAR range keep their id for a while: a new detection near where one vanished takes it over.
+    private var ghosts: [Person] = []
+    private let ghostS: TimeInterval = 120              // remember a vanished person this long
+    private let ghostBaseM: Float = 1.5                 // re-association radius right after vanishing ...
+    private let ghostGrowMps: Float = 0.3               // ... growing by this per second ...
+    private let ghostMaxM: Float = 3.5                  // ... up to this
     private var log: FileHandle?
     private var t0: TimeInterval?
 
@@ -57,9 +66,14 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
 
     func session(_ session: ARSession, didUpdate frame: ARFrame) {
         let t = frame.timestamp
+        raw?.feed(frame)
         guard t - lastRun >= period else { return }
         let dt = t - lastRun; lastRun = t
-        if t0 == nil { t0 = t }
+        if t0 == nil {
+            t0 = t
+            let h = 2 * atan(Float(frame.camera.imageResolution.width) / (2 * frame.camera.intrinsics[0][0])) * 180 / .pi
+            DispatchQueue.main.async { self.fovDeg = h }
+        }
 
         let tracking: String
         switch frame.camera.trackingState {
@@ -78,6 +92,7 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
         let disp = frame.displayTransform(for: .landscapeRight, viewportSize: viewportSize)
         var dets: [Detection] = []
         var points: [SIMD2<Float>] = []
+        var rawDets: [[String: Any]] = []
         for o in obs {
             let b = o.boundingBox                                    // normalized, bottom-left origin
             let r = CGRect(x: b.minX, y: 1 - b.maxY, width: b.width, height: b.height)   // top-left origin
@@ -85,9 +100,13 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
             let s = CGRect(x: r.minX + 0.3 * r.width, y: r.minY + 0.25 * r.height, width: 0.4 * r.width, height: 0.35 * r.height)
             let d = medianDepth(frame, s)
             dets.append(Detection(box: r.applying(disp), depth: d))
+            var rd: [String: Any] = ["box": [r.minX, r.minY, r.width, r.height], "torso": [s.minX, s.minY, s.width, s.height],
+                                     "conf": o.confidence]
             if let d = d {
-                points.append(floorPoint(frame, CGPoint(x: s.midX, y: s.midY), d))
+                let fp = floorPoint(frame, CGPoint(x: s.midX, y: s.midY), d)
+                points.append(fp); rd["depth"] = d; rd["x"] = fp.x; rd["z"] = fp.y
             }
+            rawDets.append(rd)
         }
 
         // camera pose on the floor, for the iPad-relative view
@@ -104,6 +123,7 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
         writeLog(t - (t0 ?? t))
 
         let snapshot = tracks
+        raw?.logTick(t, dets: rawDets, tracks: snapshot)
         onUpdate?(snapshot)
         let st = "\(tracking) · floor planes \(floors) · \(obs.count) bodies, \(points.count) with depth"
         DispatchQueue.main.async {
@@ -177,10 +197,28 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
             usedT.insert(ti); free.remove(pi)
         }
         for ti in tracks.indices where !usedT.contains(ti) { tracks[ti].visible = false }
+        if !free.isEmpty && !ghosts.isEmpty {
+            var pairs2: [(Float, Int, Int)] = []
+            for (gi, g) in ghosts.enumerated() {
+                let r = min(ghostMaxM, ghostBaseM + ghostGrowMps * Float(t - g.lastSeen))
+                for pi in free { let d = simd_distance(g.floor, pts[pi]); if d < r { pairs2.append((d, gi, pi)) } }
+            }
+            pairs2.sort { $0.0 < $1.0 }
+            var usedG = Set<Int>()
+            for (_, gi, pi) in pairs2 where !usedG.contains(gi) && free.contains(pi) {
+                var g = ghosts[gi]
+                raw?.event("revive", ["id": g.id, "lost_s": t - g.lastSeen])
+                g.floor = pts[pi]; g.lastSeen = t; g.visible = true
+                tracks.append(g); usedG.insert(gi); free.remove(pi)
+            }
+            ghosts = ghosts.enumerated().filter { !usedG.contains($0.offset) }.map { $0.element }
+        }
         for pi in free.sorted() {
             tracks.append(Person(id: nextId, floor: pts[pi], local: .zero, lastSeen: t, visible: true)); nextId += 1
         }
+        ghosts.append(contentsOf: tracks.filter { t - $0.lastSeen > holdS })
         tracks.removeAll { t - $0.lastSeen > holdS }
+        ghosts.removeAll { t - $0.lastSeen > ghostS }
     }
 
     // MARK: log (Documents/positions_*.jsonl, floor positions only)
