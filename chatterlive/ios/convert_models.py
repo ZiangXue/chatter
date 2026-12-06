@@ -20,7 +20,7 @@ import soundfile as sf
 import torch
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parents[1] / "investigations" / "synthetic-scenes"))   # research modules (diarize, synthlib)
 import diarize as D       # noqa: E402
 import synthlib as S      # noqa: E402
 

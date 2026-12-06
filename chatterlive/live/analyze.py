@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "investigations" / "synthetic-scenes"))
 import synthlib as S  # noqa: E402
 
 LOGS = S.DATA / "live_logs"

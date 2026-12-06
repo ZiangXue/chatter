@@ -5,7 +5,7 @@
 ### Project definition
 - Wrote the literature review (`docs/literature-review.md`) and drafted the project proposal (`docs/proposal.md`).
 - Reframed the project after the early investigations into the final task: one ambient microphone plus people's positions, giving
-  speech activity per person (`S`) and conversation membership (`G`) (`chatterlive/README.md`, sections 1-5).
+  speech activity per person (`S`) and conversation membership (`G`) (`investigations/synthetic-scenes/README.md`, sections 1-5).
 
 ### Single-speaker localisation (`investigations/feasibility/`)
 - Built the ground-truth setup: ceiling camera, floor-grid calibration from measured landmarks, YOLO-pose live tracker with a
@@ -27,7 +27,7 @@
 - Generated random multi-group scenes and measured what fixed devices can tell about which group is talking, with and
   without known positions.
 
-### ChatterLive research (`chatterlive/`, notebooks `00` to `11`)
+### Synthetic-scene study behind ChatterLive (`investigations/synthetic-scenes/`, notebooks `00` to `11`)
 - Built the synthetic dataset: SALSA conversation layouts, AMI turn-taking statistics and AMI voices, with per-speaker
   alignment checks and a clean voice pool; LibriSpeech voices for extra training data.
 - Baselines: positional `G`, oracle diarization, enrollment-based attribution.

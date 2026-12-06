@@ -3,7 +3,7 @@ recording and write the audio, the enrollment embeddings and the outputs to chec
 import json, os, sys
 from pathlib import Path
 os.environ["PYANNOTE_METRICS_ENABLED"] = "0"
-HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE.parents[2]), str(HERE.parents[2] / "live")]
+HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE.parents[3] / "investigations" / "synthetic-scenes"), str(HERE.parents[2] / "live")]
 import numpy as np, soundfile as sf
 import app as AP, engine as E, synthlib as S
 name = sys.argv[1] if len(sys.argv) > 1 else "cpp_long_0"

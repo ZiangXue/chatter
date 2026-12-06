@@ -4,7 +4,7 @@ import json, sys
 from pathlib import Path
 import numpy as np
 from scipy.optimize import linear_sum_assignment
-HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE.parents[2]), str(HERE.parents[2] / "live")]
+HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE.parents[3] / "investigations" / "synthetic-scenes"), str(HERE.parents[2] / "live")]
 import solo as O, groups as GR, synthlib as S
 rng = np.random.default_rng(1); cases = dict(ahc=[], hung=[], g=[])
 for _ in range(30):

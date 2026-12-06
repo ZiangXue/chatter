@@ -1,4 +1,4 @@
-# third-party datasets: downloaded locally, see data/README in interaction/README.md
+# the research data lives in ../investigations/synthetic-scenes/data; ignore any local data folder here too
 data/
 __pycache__/
 .ipynb_checkpoints/

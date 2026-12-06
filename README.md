@@ -27,7 +27,7 @@ work from ambient sensors in the room (no headsets, no audio sent anywhere) and 
   positions, and the live graph. It can record a full session on both devices (audio, video, LiDAR depth, poses, events), export
   it, and replay it through a fresh engine.
 
-The research behind it (`chatterlive/`, notebooks `00`-`11`) uses a synthetic dataset of 2-minute and 5-minute scenes with 6-8 people
+The study behind it (`investigations/synthetic-scenes/`, notebooks `00`-`11`) uses a synthetic dataset of 2-minute and 5-minute scenes with 6-8 people
 in 2-4 conversations, built from real conversation layouts (SALSA) and real meeting speech (AMI), all from one microphone.
 
 ## Main findings
@@ -62,10 +62,11 @@ with four or more people has not been evaluated.
 
 | Folder | What | Entry points |
 |---|---|---|
-| [`chatterlive/`](chatterlive/) | final system and the research behind it ([README](chatterlive/README.md): problem, dataset, results) | notebooks `00_ami_voice_check.ipynb` to `11_with_clean_enrollment.ipynb`; `get_data.py`; `requirements.txt` |
+| [`chatterlive/`](chatterlive/) | the final system ([README](chatterlive/README.md)) | `ios/`, `live/` below |
 | [`chatterlive/ios/`](chatterlive/ios/) | the iOS app, Core ML models, model conversion, parity checks ([README](chatterlive/ios/README.md)) | `ChatterLive.xcodeproj`; `checks/` (smoke tests); `convert_models.py` |
 | [`chatterlive/live/`](chatterlive/live/) | Python reference engine and browser live viewer | `engine.py`, `app.py` |
-| [`investigations/`](investigations/) | the three earlier studies: single-speaker localisation, two-person hallway, acoustic simulation ([README](investigations/README.md)) | each folder's README |
+| [`investigations/`](investigations/) | the four studies behind it: single-speaker localisation, two-person hallway, acoustic simulation, and the synthetic-scene study that defined the task and chose the pipeline ([README](investigations/README.md)) | each folder's README |
+| [`investigations/synthetic-scenes/`](investigations/synthetic-scenes/) | task definition, synthetic dataset, baselines, diarization and enrollment studies ([README](investigations/synthetic-scenes/README.md): problem, dataset, results) | notebooks `00_ami_voice_check.ipynb` to `11_with_clean_enrollment.ipynb`; `get_data.py`; `requirements.txt` |
 | [`docs/`](docs/) | proposal, literature review, references, slides, earlier milestone page | `docs/slides/` |
 
 Credits for reused datasets and models: SALSA (CC BY-NC-SA 3.0), AMI (CC BY 4.0), LibriSpeech (CC BY 4.0), pyannote
