@@ -37,11 +37,13 @@ Swift processes 300 s of audio in 10 s on an M1 Mac.
 ## Build
 
 ```
-python convert_models.py             # writes ChatterLive/Models/*.mlpackage (needs the HF models)
+# The converted Core ML models are committed (ChatterLive/Models/, CC BY 4.0, see NOTICE.md). To regenerate them from the
+# original weights (needs a Hugging Face account that accepted the pyannote community-1 conditions): python convert_models.py
 xcodegen generate                    # optional: ChatterLive.xcodeproj is committed; project.yml is its source
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ChatterLive.xcodeproj \
   -scheme ChatterLive -destination 'id=<UDID>' -allowProvisioningUpdates build
 xcrun devicectl device install app --device <UDID> <DerivedData>/Build/Products/Debug-iphoneos/ChatterLive.app
 ```
 
-Set `DEVELOPMENT_TEAM` in `project.yml` to your own team.
+To build for a device, select your own team under Signing & Capabilities in Xcode (or `DEVELOPMENT_TEAM` in `project.yml`).
+To check that it compiles from a fresh clone without signing: `xcodebuild -project ChatterLive.xcodeproj -scheme ChatterLive -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build`.

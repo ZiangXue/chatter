@@ -2,5 +2,5 @@ xcuserdata/
 *.xcodeproj/project.xcworkspace/xcuserdata/
 *.xcuserstate
 build/
-# Core ML models: converted from the gated pyannote / WeSpeaker weights by convert_models.py
-ChatterLive/Models/*.mlpackage/
+# the Core ML packages contain a folder named Data (the parent .gitignore ignores data/ case-insensitively)
+!ChatterLive/Models/*.mlpackage/Data/
