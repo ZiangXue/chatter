@@ -23,6 +23,10 @@ def img(name):
     return "data:image/png;base64," + base64.b64encode((FIG / name).read_bytes()).decode()
 
 
+def img_file(path):
+    return "data:image/png;base64," + base64.b64encode(Path(path).read_bytes()).decode()
+
+
 def ul(items, cls=""):
     return f'<ul class="{cls}">' + "".join(f"<li>{E(i)}</li>" for i in items) + "</ul>"
 
@@ -92,6 +96,10 @@ def build(T, lang):
           f'<div><h3 class="accent">{E(T["single_setup_h"])}</h3>{ul(T["single_setup"])}</div></div>', T["t_single"], notes=T["n_single"])
     slide(f'<div class="stats3">{stat("78 → 49 cm", T["hall_s1"])}{stat(T["chance"], T["hall_s2"], "orange")}{stat("85-87%", T["hall_s3"])}</div>'
           f'<div class="takeaway">{E(T["hall_take"])}</div>', T["t_hall"], notes=T["n_hall"])
+
+    # Joseph's five slides on the hallway session, as he made them (docs/slides/joseph/)
+    for k in range(1, 6):
+        slide(f'<img src="{img_file(HERE / "joseph" / f"slide-{k}.png")}">', notes=T["n_joseph"][k - 1], cls="full")
 
     divider("2", T["p2_title"], T["p2_sub"], T["n_p2"])
     slide(f'<div class="two even"><div class="stack">{card("S", T["def_s"])}{card("G", T["def_g"])}</div>{card(T["pos_h"], T["pos"], "orange")}</div>', T["t_defs"], notes=T["n_defs"])
@@ -215,9 +223,12 @@ tbody tr:nth-child(even) td { background: #F7F5FC; }
 .stats4 .big { font-size: 44px; white-space: nowrap; } .stats4 { grid-template-columns: 1.35fr 0.85fr 1fr 1.25fr; gap: 40px; }
 .slide:has(.fig.conf) { gap: 16px; } .slide:has(.fig.conf) ul li { margin-bottom: 6px; } .two:has(> ul) { flex: none; }
 .contrib { display: grid; grid-template-columns: 2.3fr 1fr; gap: 24px; flex: 1; min-height: 0; }
+.contrib > .card.grey ul { font-size: 17px; line-height: 1.35; } .contrib > .card.grey ul li { margin-bottom: 9px; }
 .cgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 22px; }
 .cgroup h4 { margin: 0 0 6px; font-size: 18px; color: #D9822B; }
 .cgroup ul { font-size: 15.5px; padding-left: 18px; line-height: 1.32; } .cgroup ul li { margin-bottom: 5px; }
+.slide.full { padding: 0; } .slide.full img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slide.full .pn { color: #cfe3f5; }
 aside.notes { display: none; }
 @media screen {
   body { height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; }

@@ -100,6 +100,20 @@ Code: `investigations/multispeaker/`.
   49 cm, and near/mid/far zones reached 0.60 balanced accuracy (chance 0.33).
 - Which side each person was on, and who was talking, were at chance.
 
+**Checking who speaks when, by ear (Joseph, notebook 07).** Off-the-shelf diarization (pyannote community-1) was run on the
+hallway session and scored against hand labels. The labels come from a blind listening quiz: 157 three-second clips, drawn
+by pyannote's own answer so that rare cases are covered, re-weighted to the whole session, with bootstrap 95% intervals.
+
+| | Found | 95% interval |
+|---|---|---|
+| Speaker B (the main speaker) | 91% | 85-96 |
+| Speaker A (the quieter speaker) | 63% | 48-82 |
+| Overlapped speech | 20% | 12-34 |
+
+The totals are right (A has 23% of the speech by ear and by pyannote) but the moments are not: overlap is the main error.
+Loudness between the two walls does not tell the speakers apart (AUC 0.54), which agrees with the result above. One
+session, two people, one listener.
+
 ### 3.3 Acoustic simulation of the hallway
 
 A pyroomacoustics [7] twin of the hallway, calibrated on the real session, reproduced the real numbers (midpoint error 50-53 cm
@@ -154,6 +168,11 @@ We ran 12 notebooks on this setup. The main results:
 | Same, without enrollment | 0.20 (structural ceiling 0.30) | conversation structure alone cannot name people |
 
 The last two rows use "mass on speaker": the share of predicted speech placed on the person who is actually talking.
+
+As a cross-check (Joseph, notebook 08), the hallway method of notebook 07 was run on these synthetic clips with the same
+metrics on 88 test clips: pyannote gives DER 0.57 without a speaker count and 0.54 with the true count (ours: 0.59 and 0.54),
+and the rule-based turn-taking grouping of notebook 07 reaches ARI 0.16-0.19 on true speech times, where the learned voice-pair
+model reaches 0.91. Rules that work for one pair in a hallway do not separate several simultaneous conversations.
 
 ### 4.5 Mini-slice auto-enrollment
 
@@ -405,7 +424,12 @@ The same list with file pointers is in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
 
 ### Joseph Seok
 
-- *To be added by Joseph.*
+- Made the midterm checkpoint slides; updated the proposal and the README.
+- Single-speaker study: the temporal-smoothing notebook and the drop-one-phone ablation notebook.
+- Hallway study, notebook 07: speaker ID and clock-drift analysis, the blind listening quiz (157 clips) and the stratified
+  scoring of pyannote against the hand labels.
+- Notebook 08: the method of notebook 07 on the synthetic clips, scored with the study's metrics.
+- The five slides on the hallway labels in the final presentation.
 
 ## 9. Reproducing the results
 
@@ -415,6 +439,7 @@ Full instructions: [REPRODUCING.md](REPRODUCING.md). Where each result comes fro
 |---|---|---|
 | Part 1, one speaker | `investigations/feasibility/experiment/` | own recordings (not shared: faces and voices) |
 | Part 1, hallway | `investigations/multispeaker/analysis/` notebooks 01-06 | own recording (not shared) |
+| Part 1, hand labels; Part 2 cross-check | `investigations/multispeaker/analysis/` notebooks 07-08, `results/` | own recording (not shared); hand labels in `results/` |
 | Part 1, simulation | `investigations/simulation/` | generated |
 | Part 2, all tables | `investigations/synthetic-scenes/` notebooks 00-11 | AMI, SALSA, LibriSpeech via `get_data.py` |
 | Part 3, parity checks | `chatterlive/ios/checks/` | committed reference data |
