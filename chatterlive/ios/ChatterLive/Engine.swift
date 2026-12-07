@@ -87,6 +87,9 @@ final class Engine {
         enrollNames = names; enroll = embeddings.map(Vec.unit)
     }
 
+    /// Indices of the enrolled people (the `who` of psegs).
+    var enrolledIndices: [Int] { Array(enroll.indices) }
+
     /// Add or replace one person from a clean sample. Returns their index, or nil if the audio is too short.
     @discardableResult
     func enrollAudio(name: String, audio: [Float]) -> Int? {

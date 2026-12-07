@@ -110,7 +110,8 @@ struct PositionsG: Codable {
     }
 
     /// D: (N, N) window-mean distances, NaN where unknown. Returns P(same group) and group labels.
-    func groups(_ D0: [[Double]]) -> (P: [[Double]], labels: [Int]) {
+    /// R (optional): per-pair likelihood ratio from turn-taking (TurnTaking.swift), multiplied into the positional odds.
+    func groups(_ D0: [[Double]], ratio R: [[Double]]? = nil) -> (P: [[Double]], labels: [Int]) {
         let N = D0.count
         if N < 2 { return ([[Double]](repeating: [Double](repeating: 1, count: N), count: N), [Int](repeating: 0, count: N)) }
         let D = D0.map { $0.map { $0.isNaN ? fill : $0 } }
@@ -127,6 +128,11 @@ struct PositionsG: Codable {
         }
         var S = P
         for i in 0..<N { for j in 0..<N { S[i][j] = i == j ? 1 : (P[i][j] + P[j][i]) / 2 } }
+        if let R = R {
+            for i in 0..<N { for j in 0..<N where i != j && R[i][j] != 1 {
+                let g = min(1 - 1e-3, max(1e-3, S[i][j])); S[i][j] = g * R[i][j] / (g * R[i][j] + 1 - g)
+            } }
+        }
         let lab = averageLinkage(S.map { $0.map { max(0, 1 - $0) } }.enumerated().map { i, row in
             row.enumerated().map { j, v in i == j ? 0 : v } }, cut: 1 - cut)
         return (S, lab)

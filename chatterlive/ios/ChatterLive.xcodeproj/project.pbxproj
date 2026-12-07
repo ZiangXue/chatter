@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0444A88D0F949E0EEBCFA11C /* WeSpeaker.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 1CFE82C66417531FE691AB17 /* WeSpeaker.mlpackage */; };
+		172D798E557BCC7C3476E443 /* RosterTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97CE932CF310E8868862D1C7 /* RosterTracker.swift */; };
 		23EA5B54B15FD1F2776314FA /* SpeechModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1C902409B8B02B691EE91F /* SpeechModels.swift */; };
 		42D05DAD8D65974028DB149A /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 361F85B09C17B31DD7D69183 /* AppIcon.icon */; };
 		44355785D4A0D08B9815494B /* Hub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 806AD90B330299E5C3C91F0D /* Hub.swift */; };
@@ -19,8 +20,11 @@
 		9D442866FB551C0D54F81D7B /* Fbank.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AAAFED1207FEE497D568BF3 /* Fbank.swift */; };
 		9DA59E650C811429E5836993 /* Playback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1963584B114FF8BAC048BF77 /* Playback.swift */; };
 		A3DE1C44EBDDE02A8BDA0FF8 /* ChatterLiveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272C7B8A0119164EBE9908F8 /* ChatterLiveApp.swift */; };
+		A6BA7504E3CAF071FC69F003 /* turn_g.json in Resources */ = {isa = PBXBuildFile; fileRef = A4930AFEA21A8D09BAE666FE /* turn_g.json */; };
+		BE51D433386A4C9FFC895395 /* TurnTaking.swift in Sources */ = {isa = PBXBuildFile; fileRef = F112C8488C58FE65C5B66191 /* TurnTaking.swift */; };
 		C96AB6E373F50B232F338C2F /* Segmentation.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 20E473482099834E87C62CDC /* Segmentation.mlpackage */; };
 		CE32436DFED6C0F71BC045FD /* RawRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90EBA63989B42DDE1231B151 /* RawRecorder.swift */; };
+		D005484EC11E8D049A669BAA /* NOTICE.md in Resources */ = {isa = PBXBuildFile; fileRef = 5EFDF790E1577E3857FF9870 /* NOTICE.md */; };
 		DF7CC3087A268905F05CD6CF /* Cluster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A85E5111BC24D302DE1CA8B /* Cluster.swift */; };
 		E7B4811A4B640B23DE689259 /* Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCD8C11FAC07767395FC332F /* Link.swift */; };
 		FA9E892BF0DB59C769D41661 /* PeopleTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6BADC7E10DFB0E3FA0DBEF2 /* PeopleTracker.swift */; };
@@ -40,12 +44,16 @@
 		446F63FD9D7F1924A508F056 /* positions_g.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = positions_g.json; sourceTree = "<group>"; };
 		5A85E5111BC24D302DE1CA8B /* Cluster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cluster.swift; sourceTree = "<group>"; };
 		5AAAFED1207FEE497D568BF3 /* Fbank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fbank.swift; sourceTree = "<group>"; };
+		5EFDF790E1577E3857FF9870 /* NOTICE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = NOTICE.md; sourceTree = "<group>"; };
 		806AD90B330299E5C3C91F0D /* Hub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hub.swift; sourceTree = "<group>"; };
 		90EBA63989B42DDE1231B151 /* RawRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RawRecorder.swift; sourceTree = "<group>"; };
+		97CE932CF310E8868862D1C7 /* RosterTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterTracker.swift; sourceTree = "<group>"; };
+		A4930AFEA21A8D09BAE666FE /* turn_g.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = turn_g.json; sourceTree = "<group>"; };
 		A6BADC7E10DFB0E3FA0DBEF2 /* PeopleTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeopleTracker.swift; sourceTree = "<group>"; };
 		BC1C902409B8B02B691EE91F /* SpeechModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechModels.swift; sourceTree = "<group>"; };
 		C6D76BE740B13F78E06D7184 /* SessionRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionRecorder.swift; sourceTree = "<group>"; };
 		CCD8C11FAC07767395FC332F /* Link.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Link.swift; sourceTree = "<group>"; };
+		F112C8488C58FE65C5B66191 /* TurnTaking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnTaking.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -60,9 +68,11 @@
 		9BB18DB151EDC0BE67892883 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				5EFDF790E1577E3857FF9870 /* NOTICE.md */,
 				446F63FD9D7F1924A508F056 /* positions_g.json */,
 				1658A4C48305C92320880C25 /* powerset.json */,
 				20E473482099834E87C62CDC /* Segmentation.mlpackage */,
+				A4930AFEA21A8D09BAE666FE /* turn_g.json */,
 				1CFE82C66417531FE691AB17 /* WeSpeaker.mlpackage */,
 			);
 			path = Models;
@@ -83,8 +93,10 @@
 				A6BADC7E10DFB0E3FA0DBEF2 /* PeopleTracker.swift */,
 				1963584B114FF8BAC048BF77 /* Playback.swift */,
 				90EBA63989B42DDE1231B151 /* RawRecorder.swift */,
+				97CE932CF310E8868862D1C7 /* RosterTracker.swift */,
 				C6D76BE740B13F78E06D7184 /* SessionRecorder.swift */,
 				BC1C902409B8B02B691EE91F /* SpeechModels.swift */,
+				F112C8488C58FE65C5B66191 /* TurnTaking.swift */,
 				9BB18DB151EDC0BE67892883 /* Models */,
 			);
 			path = ChatterLive;
@@ -159,8 +171,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				42D05DAD8D65974028DB149A /* AppIcon.icon in Resources */,
+				D005484EC11E8D049A669BAA /* NOTICE.md in Resources */,
 				8E3ECAA3FEB09CDAA62B77E4 /* positions_g.json in Resources */,
 				6C340869772DF42F0608187B /* powerset.json in Resources */,
+				A6BA7504E3CAF071FC69F003 /* turn_g.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -181,9 +195,11 @@
 				FA9E892BF0DB59C769D41661 /* PeopleTracker.swift in Sources */,
 				9DA59E650C811429E5836993 /* Playback.swift in Sources */,
 				CE32436DFED6C0F71BC045FD /* RawRecorder.swift in Sources */,
+				172D798E557BCC7C3476E443 /* RosterTracker.swift in Sources */,
 				C96AB6E373F50B232F338C2F /* Segmentation.mlpackage in Sources */,
 				82A516024349200525897CBA /* SessionRecorder.swift in Sources */,
 				23EA5B54B15FD1F2776314FA /* SpeechModels.swift in Sources */,
+				BE51D433386A4C9FFC895395 /* TurnTaking.swift in Sources */,
 				0444A88D0F949E0EEBCFA11C /* WeSpeaker.mlpackage in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

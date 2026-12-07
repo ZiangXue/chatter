@@ -45,8 +45,15 @@ in 2-4 conversations, built from real conversation layouts (SALSA) and real meet
 - **The pipeline runs on the iPad.** The Swift/Core ML port reproduces the Python engine frame for frame on a 5-minute recording
   (both pipelines, identity 1.0000); it processes 300 s of audio in about 7 s on the development Mac.
 
-All numbers above are from synthetic data, simulation or one real two-person session, as stated in each line; real-room accuracy
-with four or more people has not been evaluated.
+- **In a real room, positions are not enough for groups.** In a four-person field test (`investigations/field-test/`), people in
+  the same conversation stood at the same distances as people who were not talking; positions alone missed 72% of
+  same-conversation pair-seconds. Turn-taking evidence from the enrolled-person speech, now part of the iPad pipeline, halves
+  the misses (recall 27.5% -> 62.8%) at the cost of more false groupings (balanced accuracy 62.7% -> 66.5%).
+- **Identities stay fixed.** The iPhone tracker re-identifies people by appearance with a fixed roster, so a person who leaves
+  the view comes back with the same id (about 2 wrong of 110 checked crops).
+
+The numbers come from synthetic data, simulation, one real two-person session and one real four-person session, as stated in
+each line.
 
 ## Status
 
@@ -54,9 +61,10 @@ with four or more people has not been evaluated.
 |---|---|
 | Synthetic dataset, baselines, diarization and enrollment studies | done; notebooks saved with outputs |
 | Python live engine and viewer (`chatterlive/live/`) | done |
-| iOS app: tracking, link, enrollment, both pipelines, graph | implemented; parity with Python verified on the Mac; on device tested with one person |
-| iOS recording sessions, export, playback | implemented; exercised on one short test session |
-| Real multi-person evaluation | not done |
+| iOS app: tracking, link, enrollment, both pipelines, graph | implemented; parity with Python verified on the Mac; run on device with four people |
+| iOS recording sessions, export, playback | implemented; used for the four-person field test (about 25 min) |
+| Fixed-roster identity tracking (iPhone), turn-taking `G` (iPad) | implemented; checked offline on the field recording with the app's Swift code |
+| Real multi-person evaluation | one four-person session: identities and `G` scored; `S` not scored (no ground truth) |
 
 ## Repository map
 
@@ -65,7 +73,7 @@ with four or more people has not been evaluated.
 | [`chatterlive/`](chatterlive/) | the final system ([README](chatterlive/README.md)) | `ios/`, `live/` below |
 | [`chatterlive/ios/`](chatterlive/ios/) | the iOS app, Core ML models, model conversion, parity checks ([README](chatterlive/ios/README.md)) | `ChatterLive.xcodeproj`; `checks/` (smoke tests); `convert_models.py` |
 | [`chatterlive/live/`](chatterlive/live/) | Python reference engine and browser live viewer | `engine.py`, `app.py` |
-| [`investigations/`](investigations/) | the four studies behind it: single-speaker localisation, two-person hallway, acoustic simulation, and the synthetic-scene study that defined the task and chose the pipeline ([README](investigations/README.md)) | each folder's README |
+| [`investigations/`](investigations/) | the four studies behind it: single-speaker localisation, two-person hallway, acoustic simulation, and the synthetic-scene study that defined the task and chose the pipeline; plus the four-person field test of the final system ([README](investigations/README.md)) | each folder's README |
 | [`investigations/synthetic-scenes/`](investigations/synthetic-scenes/) | task definition, synthetic dataset, baselines, diarization and enrollment studies ([README](investigations/synthetic-scenes/README.md): problem, dataset, results) | notebooks `00_ami_voice_check.ipynb` to `11_with_clean_enrollment.ipynb`; `get_data.py`; `requirements.txt` |
 | [`docs/`](docs/) | proposal, literature review, references, slides, earlier milestone page | `docs/slides/` |
 

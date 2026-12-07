@@ -1,6 +1,6 @@
 # Earlier investigations
 
-Four studies that led to the final system in `../chatterlive/`. Each folder is self-contained (its own README, code and
+Four studies that led to the final system in `../chatterlive/`, and a field test of that system. Each folder is self-contained (its own README, code and
 notebooks); they reference each other only as siblings (`simulation` reads `../multispeaker`, `multispeaker` reuses
 `../feasibility/tools` and its YOLO weights).
 
@@ -11,4 +11,6 @@ notebooks); they reference each other only as siblings (`simulation` reads `../m
 | [`simulation/`](simulation/) | Does an acoustic model reproduce the hallway, and what happens with several groups? | pyroomacoustics twin of the hallway, calibrated on the real session, then random scenes of 1-6 people in 1-3 groups | the twin reproduces the real numbers (midpoint 50-53 cm vs 50 cm real); **with positions known**, the talking group is picked 85-87% of the time (chance 43%), in simulation only | final design: positions from a dedicated sensor, audio for who speaks and which group is talking |
 | [`synthetic-scenes/`](synthetic-scenes/) | Given positions and one microphone, how well can we get who speaks (`S`) and who is with whom (`G`), and which pipeline should the system run? | synthetic 2- and 5-minute scenes of 6-8 people in 2-4 conversations (SALSA layouts, AMI turn-taking and voices), one microphone | positions give `G` (pair AUC 0.95); with oracle diarization and 5 s enrollment, speech goes to the right person (Q2 0.82-0.83); off-the-shelf diarization fails on concurrent conversations (DER 0.59); voice profiles built from the recording reach DER 0.50 | the two pipelines in ChatterLive (enrollment, and self-built voice profiles), ported to the iPad |
 
-The raw recordings of `multispeaker/` (voices and faces) are not in git; see `../REPRODUCING.md` section 6.
+| [`field-test/`](field-test/) | Does the final system work with four real people, and does `G` from positions hold up? | living room, 4 people, about 25 min, iPhone LiDAR sensor + iPad hub + a third microphone; `G` labelled after the fact | identities stay fixed with appearance re-identification (about 2 wrong of 110 checked crops); positions alone miss 72% of same-conversation pair-seconds because people talk at the same distances as people who are not talking; adding turn-taking from `S` halves the misses (recall 27.5% -> 62.8%, balanced accuracy 62.7% -> 66.5%) | the roster tracker on the iPhone and turn-taking `G` on the iPad |
+
+The raw recordings of `multispeaker/` and `field-test/` (voices and faces) are not in git; see `../REPRODUCING.md` section 6.

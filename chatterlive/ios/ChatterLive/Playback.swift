@@ -37,6 +37,8 @@ final class Playback: ObservableObject {
     private var history: [(t: Double, p: [Int: SIMD2<Float>])] = []
     private var lastPerson: [Int: Double] = [:], lastLane: [Int: Double] = [:]
     private var origToNew: [Int: Int] = [:]
+    private var turn: TurnTaking? = TurnModel.load().map { TurnTaking(model: $0) }
+    private var turnRatio: [Int: [Int: Double]] = [:]
     private var names: [Int: String] = [:], tracks: [Int: Int] = [:]
     private var gen = 0
 
@@ -134,6 +136,7 @@ final class Playback: ObservableObject {
         q.async {
             guard my == self.gen else { return }
             self.engine = Engine(models: self.models)
+            self.turn = TurnModel.load().map { TurnTaking(model: $0) }; self.turnRatio = [:]
             self.pushed = 0; self.posIdx = 0; self.enrollIdx = 0; self.bindIdx = 0; self.cur = []; self.history = []
             self.lastPerson = [:]; self.lastLane = [:]; self.origToNew = [:]; self.names = [:]; self.tracks = [:]
             DispatchQueue.main.async { if my == self.gen { self.resume() } }
@@ -200,6 +203,10 @@ final class Playback: ObservableObject {
                 litL = Set(self.lastLane.filter { $0.value > r.outEnd - self.litWindow }.map { $0.key })
                 lanes = Set(self.lastLane.keys).union(r.newLanes).sorted()
                 lm = self.engine.laneMatches()
+                if let tt = self.turn {
+                    tt.add(r.psegs.map { (who: $0.who, a: $0.a, b: $0.b) })
+                    self.turnRatio = tt.ratios(self.engine.enrolledIndices, at: avail)
+                }
             }
             let people = self.names.keys.sorted().map { EnrolledPerson(id: $0, name: self.names[$0] ?? "?", track: self.tracks[$0], lit: litP.contains($0)) }
             let dots: [MapDot] = self.cur.map { p in
@@ -232,7 +239,12 @@ final class Playback: ObservableObject {
                 if n > 0 { D[i][j] = s / n; D[j][i] = s / n }
             }
         }
-        let (_, lab) = g.groups(D)
+        let person = Dictionary(tracks.map { ($0.value, $0.key) }, uniquingKeysWith: { a, _ in a })   // track -> person index
+        var R = [[Double]](repeating: [Double](repeating: 1, count: ids.count), count: ids.count)
+        for i in ids.indices { for j in ids.indices where j != i {
+            if let a = person[ids[i]], let b = person[ids[j]], let r = turnRatio[a]?[b] { R[i][j] = r }
+        } }
+        let (_, lab) = g.groups(D, ratio: R)
         return Dictionary(uniqueKeysWithValues: zip(ids, lab))
     }
 

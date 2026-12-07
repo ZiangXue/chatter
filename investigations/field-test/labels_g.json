@@ -1,0 +1,10 @@
+{
+ "note": "Conversation-membership (G) labels for the 2026-12-06 four-person field recording. Times are seconds on the third microphone's recording (alignment.json in the local data folder maps hub WAV time to it). Derived after the fact, outside the inference pipeline: conversation threads were separated in an automatic transcript of the session audio (not released), placed in time with the video, and confirmed by one of the participants. Persons are P1-P4 (fixed person ids). Pairs listed under 'together'/'apart' are scored; other pairs are not (a participant who joined only now and then).",
+ "segments": [
+  {"take": "C", "t0": 726, "t1": 884, "thread": "A: P1, P3, P4", "together": [[1,3],[1,4],[3,4]], "apart": [[1,2],[2,3],[2,4]]},
+  {"take": "C", "t0": 898, "t1": 930, "thread": "A continued", "together": [[1,3],[1,4],[3,4]], "apart": [[1,2],[2,3],[2,4]]},
+  {"take": "C", "t0": 933, "t1": 1016, "thread": "B: P1, P2", "together": [[1,2]], "apart": [[1,3],[1,4],[2,3],[2,4]]},
+  {"take": "D", "t0": 1115, "t1": 1462, "thread": "C: P1, P3, P4 (P2 only now and then, not scored)", "together": [[1,3],[1,4],[3,4]], "apart": []},
+  {"take": "E", "t0": 1466, "t1": 1590, "thread": "C continued", "together": [[1,3],[1,4],[3,4]], "apart": []}
+ ]
+}

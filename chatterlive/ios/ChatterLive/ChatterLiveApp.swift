@@ -45,6 +45,10 @@ struct SensorView: View {
                 Spacer()
                 Text(session.recording ? "● " + session.info : "recording is started from the iPad")
                     .font(.caption.monospaced()).foregroundColor(session.recording ? .red : .gray).lineLimit(1)
+                Stepper("people \(tracker.rosterSize)", value: Binding(get: { tracker.rosterSize },
+                                                                    set: { tracker.resetRoster(size: $0) }), in: 1...8)
+                    .font(.caption).fixedSize()
+                Button("reset IDs") { tracker.resetRoster(size: tracker.rosterSize) }.font(.caption)
                 Text(tracker.status).font(.caption.monospaced())
                 Text(String(format: "%.1f Hz", tracker.rate)).font(.caption.monospaced()).frame(width: 60)
             }

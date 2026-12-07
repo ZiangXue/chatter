@@ -47,6 +47,16 @@
 - iPad hub: enrollment (selectable length, waveform, playback), live graph with per-person colours and voice-to-person labels,
   recording sessions on both devices (audio, video, LiDAR depth, poses, detections, beacon sync, guided protocol with logged
   ground truth), export, playback through a fresh engine, app icon.
+- Fixed-roster identity tracking on the iPhone (appearance re-identification with Vision feature prints), checked offline on
+  the recorded video with the app's own Swift code.
+- Turn-taking `G` on the iPad: the study's voice-pair model ported to Swift and fused with the positional model, checked
+  against the Python reference on recorded sessions.
+
+### Four-person field test (`investigations/field-test/`)
+- Organised and ran the four-person recording with the iPhone sensor, the iPad hub and a third microphone.
+- Pulled and repaired the recordings (crashed sessions, an unfinalized video), aligned all devices with the sync beacon,
+  carried the enrollments over to every take and relabelled the sessions with fixed identities.
+- Labelled conversation membership after the fact and evaluated `G` from positions and from positions plus turn-taking.
 
 ### Repository and reproducibility
 - Wrote `REPRODUCING.md`, the dataset downloader, the committed reference data and smoke tests, the model licence notices, and

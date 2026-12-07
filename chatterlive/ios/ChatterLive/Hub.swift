@@ -116,6 +116,10 @@ final class HubModel: ObservableObject {
     private var models: SpeechModels?
     private let eq = DispatchQueue(label: "engine")
     private let g = PositionsG.load()
+    private let turnModel = TurnModel.load()
+    private var turn: TurnTaking?                         // engine queue only
+    private let tlock = NSLock()
+    private var turnRatio: [Int: [Int: Double]] = [:]     // person index -> person index -> likelihood ratio (latest step)
     private var timer: Timer?
     private var history: [(t: Double, p: [Int: SIMD2<Float>])] = []
     private let hlock = NSLock()
@@ -127,7 +131,7 @@ final class HubModel: ObservableObject {
     func start() {
         UIDevice.current.isBatteryMonitoringEnabled = true
         openLog()
-        do { models = try SpeechModels(); engine = Engine(models: models!) } catch { modelsOK = false; status = "models failed: \(error)" }
+        do { models = try SpeechModels(); engine = Engine(models: models!); turn = turnModel.map { TurnTaking(model: $0) } } catch { modelsOK = false; status = "models failed: \(error)" }
         link.onPositions = { [weak self] ps, now, ts in self?.addPositions(ps, now, ts) }
         link.onSync = { [weak self] tSend, tRecv, tSensor in
             self?.write(["kind": "sync", "t_send": tSend, "t_recv": tRecv, "t_sensor": tSensor])
@@ -160,6 +164,8 @@ final class HubModel: ObservableObject {
         eq.async {
             guard let m = self.models else { return }
             self.engine = Engine(models: m); self.lastPerson = [:]; self.lastLane = [:]
+            self.turn = self.turnModel.map { TurnTaking(model: $0) }
+            self.tlock.lock(); self.turnRatio = [:]; self.tlock.unlock()
             DispatchQueue.main.async {
                 self.stopPlayback(); self.clips = [:]; self.bars = []; self.waveMode = .live; self.reviewIdx = nil
                 self.enrolled = []; self.voices = []; self.enrollName = "Person 1"; self.message = "reset"
@@ -193,7 +199,14 @@ final class HubModel: ObservableObject {
                 if n > 0 { D[i][j] = s / n; D[j][i] = s / n }
             }
         }
-        let (_, lab) = g.groups(D)
+        // turn-taking: tracks bound to enrolled people get the audio likelihood ratio of their pair
+        tlock.lock(); let tr = turnRatio; tlock.unlock()
+        let person = Dictionary(enrolled.compactMap { p in p.track.map { ($0, p.id) } }, uniquingKeysWith: { a, _ in a })
+        var R = [[Double]](repeating: [Double](repeating: 1, count: ids.count), count: ids.count)
+        for i in ids.indices { for j in ids.indices where j != i {
+            if let a = person[ids[i]], let b = person[ids[j]], let r = tr[a]?[b] { R[i][j] = r }
+        } }
+        let (_, lab) = g.groups(D, ratio: R)
         return Dictionary(uniqueKeysWithValues: zip(ids, lab))
     }
 
@@ -234,11 +247,20 @@ final class HubModel: ObservableObject {
             let litL = Set(self.lastLane.filter { $0.value > r.outEnd - self.litWindow }.map { $0.key })
             let lanes = Set(self.lastLane.keys).union(r.newLanes).sorted()
             let lm = e.laneMatches()
+            var turnLog: [[Any]] = []
+            if let tt = self.turn {
+                let w1 = CACurrentMediaTime()
+                tt.add(r.psegs.map { (who: $0.who, a: $0.a, b: $0.b) })
+                let ratios = tt.ratios(e.enrolledIndices, at: avail)
+                self.tlock.lock(); self.turnRatio = ratios; self.tlock.unlock()
+                for (p, row) in tt.last { for (q, y) in row where q > p { turnLog.append([p, q, y, ratios[p]?[q] ?? 1]) } }
+                turnLog.append(["ms", (CACurrentMediaTime() - w1) * 1000])
+            }
             self.write(["kind": "step", "t": r.t, "out_end": r.outEnd, "segs": r.segs.map { [$0.who, $0.a, $0.b] as [Any] },
                         "psegs": r.psegs.map { [$0.who, $0.a, $0.b] as [Any] }, "voices": r.voices, "units": r.units,
                         "ms_seg": r.msSeg, "ms_emb": r.msEmb, "lane_match": lm.map { [$0.key, $0.value.person, $0.value.sim] as [Any] }, "ms_step": msStep, "lag": avail - r.outEnd,
                         "thermal": ProcessInfo.processInfo.thermalState.rawValue, "low_power": ProcessInfo.processInfo.isLowPowerModeEnabled,
-                        "groups": grp.map { [$0.key, $0.value] }, "positions": self.link.people.map { [$0.id, $0.x, $0.z] as [Any] }])
+                        "turn": turnLog, "groups": grp.map { [$0.key, $0.value] }, "positions": self.link.people.map { [$0.id, $0.x, $0.z] as [Any] }])
             DispatchQueue.main.async {
                 for i in self.enrolled.indices { self.enrolled[i].lit = litP.contains(self.enrolled[i].id) }
                 self.voices = lanes.map { l in

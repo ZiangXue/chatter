@@ -2,8 +2,8 @@
 
 On-device version of the live graph: people placed by position, a node lights when that person speaks, same-group people are joined by lines.
 
-- **iPhone (sensor)**: ARKit camera + LiDAR. Vision finds upper bodies, LiDAR depth places each one on the floor in a metric, gravity-aligned world frame (no calibration). Positions go to the iPad at 5 Hz over MultipeerConnectivity.
-- **iPad (hub)**: microphone, enrollment, both speaker pipelines and the graph. Tap a person on the map, type a name, press "Enroll 5 s": the 5 s become that person's voice and the name is bound to that track. Enrolled people light on the map; voices found without enrollment (self-built profiles) light as anonymous chips. Groups come from the positional model over the last 10 s.
+- **iPhone (sensor)**: ARKit camera + LiDAR. Vision finds upper bodies, LiDAR depth places each one on the floor in a metric, gravity-aligned world frame (no calibration). Positions go to the iPad at 5 Hz over MultipeerConnectivity. Identities come from a fixed roster (`RosterTracker.swift`, set the number of people on the iPhone; "reset IDs" starts over): each person also has an appearance model (Vision feature print of the upper body), so someone who leaves the view and comes back keeps their id.
+- **iPad (hub)**: microphone, enrollment, both speaker pipelines and the graph. Tap a person on the map, type a name, press "Enroll 5 s": the 5 s become that person's voice and the name is bound to that track. Enrolled people light on the map; voices found without enrollment (self-built profiles) light as anonymous chips. Groups come from the positional model over the last 10 s, combined with turn-taking between enrolled people (`TurnTaking.swift`: people who take turns are likely in the same conversation; a near-silent person gives no audio evidence).
 
 The role is picked by device type (iPad = hub, iPhone = sensor). No audio or video is stored; logs in the app's Documents folder hold positions and labels only.
 
@@ -31,6 +31,8 @@ All checks run on the Mac (`checks/`), against `live/engine.py` and the notebook
 | Kaldi fbank (Swift) | max abs error 2.8e-4 |
 | AHC, Hungarian match, positional G | identical on 30 random cases each |
 | Full engine, 5 min recording, 5 s enrollment | enrolled lights and self-built voices frame-identical |
+| Turn-taking `G` (`checks/replay/`, field recording) | P(same conversation) vs the Python reference: median difference 0.0004 |
+| Roster tracker (`checks/roster/`, field recording) | ids 1-4 kept through re-entries; about 2 wrong of 110 crops checked by eye |
 
 Swift processes 300 s of audio in 10 s on an M1 Mac.
 

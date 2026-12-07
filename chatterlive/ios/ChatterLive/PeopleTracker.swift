@@ -1,7 +1,8 @@
 // People positions on the floor from the camera + LiDAR (ARKit).
 // Vision finds upper bodies in the camera image; the LiDAR depth inside each box gives a 3D point;
 // ARKit's world frame is metric and gravity aligned (y up), so (x, z) is the position on the floor.
-// No calibration. Outside a recording session only floor positions are published and logged; during a session the
+// No calibration. Identities come from RosterTracker: a fixed number of people keep their ids (appearance re-identification
+// with Vision feature prints), so a person who leaves the view and comes back is not a new person. Outside a recording session only floor positions are published and logged; during a session the
 // raw frames, LiDAR depth and tracker detections are also written by RawRecorder.
 import ARKit
 import Foundation
@@ -36,18 +37,23 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
     private let queue = DispatchQueue(label: "tracker")
     private var lastRun: TimeInterval = 0
     private var tracks: [Person] = []
-    private var nextId = 1
     private let period: TimeInterval = 0.2             // 5 Hz
-    private let holdS: TimeInterval = 4                 // keep an occluded person this long
-    private let matchM: Float = 1.0                     // max jump between ticks for the same person
-    // People who left the camera / LiDAR range keep their id for a while: a new detection near where one vanished takes it over.
-    private var ghosts: [Person] = []
-    private let ghostS: TimeInterval = 120              // remember a vanished person this long
-    private let ghostBaseM: Float = 1.5                 // re-association radius right after vanishing ...
-    private let ghostGrowMps: Float = 0.3               // ... growing by this per second ...
-    private let ghostMaxM: Float = 3.5                  // ... up to this
+    private let holdS: TimeInterval = 4                 // publish a person not seen for up to this long (greyed out)
+    @Published var rosterSize: Int = UserDefaults.standard.object(forKey: "rosterSize") as? Int ?? 4
+    private lazy var roster: RosterTracker = {
+        let r = RosterTracker(size: rosterSize)
+        r.onEvent = { [weak self] k, info in self?.raw?.event(k, info) }
+        return r
+    }()
     private var log: FileHandle?
     private var t0: TimeInterval?
+
+    /// Set the number of people and forget all identities (they are handed out again from id 1).
+    func resetRoster(size: Int) {
+        let n = max(1, min(8, size))
+        rosterSize = n; UserDefaults.standard.set(n, forKey: "rosterSize")
+        queue.async { self.roster.reset(size: n); self.tracks = []; self.raw?.event("roster_reset", ["size": n]) }
+    }
 
     func start() {
         guard ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth) else {
@@ -91,9 +97,18 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
 
         let disp = frame.displayTransform(for: .landscapeRight, viewportSize: viewportSize)
         var dets: [Detection] = []
-        var points: [SIMD2<Float>] = []
+        var rdets: [RosterDet] = []
+        var rdetIndex: [Int] = []                                    // rawDets index of each roster detection
         var rawDets: [[String: Any]] = []
-        for o in obs {
+        // appearance: one Vision feature print per upper-body box (same request as checks/roster/extract_features.swift)
+        let fps = obs.map { o -> VNGenerateImageFeaturePrintRequest in
+            let r = VNGenerateImageFeaturePrintRequest()
+            r.revision = VNGenerateImageFeaturePrintRequestRevision2
+            r.regionOfInterest = o.boundingBox.intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+            return r
+        }
+        try? handler.perform(fps)
+        for (k, o) in obs.enumerated() {
             let b = o.boundingBox                                    // normalized, bottom-left origin
             let r = CGRect(x: b.minX, y: 1 - b.maxY, width: b.width, height: b.height)   // top-left origin
             // torso region of the upper-body box: middle 40 % wide, 25-60 % down
@@ -104,7 +119,12 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
                                      "conf": o.confidence]
             if let d = d {
                 let fp = floorPoint(frame, CGPoint(x: s.midX, y: s.midY), d)
-                points.append(fp); rd["depth"] = d; rd["x"] = fp.x; rd["z"] = fp.y
+                rd["depth"] = d; rd["x"] = fp.x; rd["z"] = fp.y
+                let feat = (fps[k].results?.first as? VNFeaturePrintObservation).map { f in
+                    f.data.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
+                }
+                rdets.append(RosterDet(floor: fp, feat: feat, box: SIMD4(Float(r.minX), Float(r.minY), Float(r.width), Float(r.height))))
+                rdetIndex.append(rawDets.count)
             }
             rawDets.append(rd)
         }
@@ -115,7 +135,11 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
         let fwd = simd_normalize(SIMD2<Float>(-T.columns.2.x, -T.columns.2.z))
         let right = simd_normalize(SIMD2<Float>(T.columns.0.x, T.columns.0.z))
 
-        update(points, t)
+        let ids = roster.update(rdets, t)
+        for (k, i) in rdetIndex.enumerated() { rawDets[i]["id"] = ids[k] ?? -1 }
+        tracks = roster.people.filter { t - $0.lastSeen <= holdS }.map {
+            Person(id: $0.id, floor: $0.floor, local: .zero, lastSeen: $0.lastSeen, visible: $0.visible)
+        }
         for i in tracks.indices {
             let v = tracks[i].floor - cam
             tracks[i].local = SIMD2(simd_dot(v, right), simd_dot(v, fwd))
@@ -125,7 +149,7 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
         let snapshot = tracks
         raw?.logTick(t, dets: rawDets, tracks: snapshot)
         onUpdate?(snapshot)
-        let st = "\(tracking) · floor planes \(floors) · \(obs.count) bodies, \(points.count) with depth"
+        let st = "\(tracking) · floor planes \(floors) · \(obs.count) bodies, \(rdets.count) with depth · roster \(roster.people.count)/\(roster.size)"
         DispatchQueue.main.async {
             self.people = snapshot; self.detections = dets; self.status = st
             self.rate = dt > 0 ? 1 / dt : 0
@@ -179,46 +203,6 @@ final class PeopleTracker: NSObject, ObservableObject, ARSessionDelegate {
         let y = -(py - K[2][1]) / K[1][1] * d
         let w = frame.camera.transform * SIMD4<Float>(x, y, -d, 1)
         return SIMD2(w.x, w.z)
-    }
-
-    // MARK: tracking (greedy nearest neighbour, hold occluded people for holdS)
-
-    private func update(_ pts: [SIMD2<Float>], _ t: TimeInterval) {
-        var free = Set(pts.indices)
-        var pairs: [(Float, Int, Int)] = []
-        for (ti, tr) in tracks.enumerated() {
-            for pi in pts.indices { pairs.append((simd_distance(tr.floor, pts[pi]), ti, pi)) }
-        }
-        pairs.sort { $0.0 < $1.0 }
-        var usedT = Set<Int>()
-        for (d, ti, pi) in pairs where d < matchM && !usedT.contains(ti) && free.contains(pi) {
-            tracks[ti].floor = 0.5 * tracks[ti].floor + 0.5 * pts[pi]          // light smoothing
-            tracks[ti].lastSeen = t; tracks[ti].visible = true
-            usedT.insert(ti); free.remove(pi)
-        }
-        for ti in tracks.indices where !usedT.contains(ti) { tracks[ti].visible = false }
-        if !free.isEmpty && !ghosts.isEmpty {
-            var pairs2: [(Float, Int, Int)] = []
-            for (gi, g) in ghosts.enumerated() {
-                let r = min(ghostMaxM, ghostBaseM + ghostGrowMps * Float(t - g.lastSeen))
-                for pi in free { let d = simd_distance(g.floor, pts[pi]); if d < r { pairs2.append((d, gi, pi)) } }
-            }
-            pairs2.sort { $0.0 < $1.0 }
-            var usedG = Set<Int>()
-            for (_, gi, pi) in pairs2 where !usedG.contains(gi) && free.contains(pi) {
-                var g = ghosts[gi]
-                raw?.event("revive", ["id": g.id, "lost_s": t - g.lastSeen])
-                g.floor = pts[pi]; g.lastSeen = t; g.visible = true
-                tracks.append(g); usedG.insert(gi); free.remove(pi)
-            }
-            ghosts = ghosts.enumerated().filter { !usedG.contains($0.offset) }.map { $0.element }
-        }
-        for pi in free.sorted() {
-            tracks.append(Person(id: nextId, floor: pts[pi], local: .zero, lastSeen: t, visible: true)); nextId += 1
-        }
-        ghosts.append(contentsOf: tracks.filter { t - $0.lastSeen > holdS })
-        tracks.removeAll { t - $0.lastSeen > holdS }
-        ghosts.removeAll { t - $0.lastSeen > ghostS }
     }
 
     // MARK: log (Documents/positions_*.jsonl, floor positions only)
