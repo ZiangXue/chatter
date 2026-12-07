@@ -2,3 +2,6 @@
 .DS_Store
 # local trash: moved-out files with a note, never committed
 trash/
+# Chinese drafts of the report and slides, for reading only; the submission is English
+drafts-zh/
+__pycache__/
