@@ -80,6 +80,7 @@ Hugging Face access and, for file replay, a recording.
 | `investigations/feasibility/` | single-speaker localisation from three phones (README results) | `investigations/feasibility/experiment/*.ipynb` on the committed phone recordings and positions in `presets/apartment/dataset/`; the 3-channel WAVs are rebuilt with `python tools/make_wav.py presets/apartment/dataset/session1 ...` (needs `ffmpeg`); results and trained models are also committed | `investigations/feasibility/requirements.txt` |
 | `investigations/multispeaker/` | two-speaker hallway analyses | needs the raw recordings, which are not in git (section 6); steps and checksums in `investigations/multispeaker/README.md` | the recordings |
 | `investigations/simulation/` | acoustic digital twin and multi-group scenes | notebooks `01` to `03`; the calibration reads `investigations/multispeaker/data/audio_4ch.wav` and `investigations/multispeaker/hallway/`, so it needs the private recordings (not tested without them) | the multispeaker recordings for calibration |
+| `chatterlive/ios/checks/roster`, `checks/replay` and `investigations/field-test/` | fixed-roster identities, turn-taking `G` and the four-person field-test results (README there) | section 5b below | the field recording, which is not in git (section 6) |
 | On-device recording sessions (hub Record button) | none yet: raw data of the final recording session is not in git | see below | iPhone + iPad |
 
 **Recording a session with the app.** Open ChatterLive on both devices (iPad becomes the hub, iPhone the sensor), press Record on the
@@ -87,6 +88,37 @@ iPad, enroll people, follow the phases listed in the panel, press Stop. Export f
 the link), or copy `Documents/session_<id>/` with `xcrun devicectl device copy from --device <udid> --domain-type appDataContainer
 --domain-identifier edu.m202a.chatter.live --source Documents/session_<id> --destination <dir>`. File formats are described at the top
 of `ios/ChatterLive/RawRecorder.swift` (video HEVC, LiDAR depth as per-frame deflate blobs, poses and detections as JSONL, audio as WAV).
+
+### 4b. Field test with four people (Part 3)
+
+The recordings contain faces and voices and are not in git. With the local data folder (`chatterlive/data/field_20261206/`, same layout
+as the device `Documents` folders), the reported numbers are reproduced by:
+
+```sh
+# 1. Swift tools, compiled on the Mac (Xcode: DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer)
+cd chatterlive/ios
+xcrun swiftc -O checks/roster/extract_features.swift -o /tmp/extract_features
+xcrun swiftc -O ChatterLive/Cluster.swift ChatterLive/RosterTracker.swift checks/roster/main.swift -o /tmp/run_roster
+# 2. identities: feature prints per take, then the roster tracker over the four afternoon takes as one run
+for t in 162642 163707 164355 164946; do /tmp/extract_features <data>/raw/iphone/session_20261206_$t <video> <data>/features/$t.jsonl; done
+cat <data>/features/{162642,163707,164355,164946}.jsonl > <data>/features/afternoon_all.jsonl
+/tmp/run_roster <data>/features/afternoon_all.jsonl 4 <data>/roster/afternoon_all.jsonl
+# 3. the hub sessions replayed through the engine with turn-taking (checks/replay/, built as in its README)
+# 4. Python: G models, scoring and figures (Python with numpy, scipy, matplotlib, pillow)
+cd ../../investigations/field-test
+python tools/fit_g_models.py /tmp/pg_om.pkl /tmp/turn_g.json      # synthetic train set, about 4 minutes
+python tools/eval_turn_g.py <data> <relabelled sessions> /tmp/pg_om.pkl 10 swift   # the G table and confusion counts
+python tools/score_g.py <data> <relabelled sessions> labels_g.json                 # G scored from the live hub log
+python tools/make_figures.py <data> <relabelled sessions> ../../docs/figures
+```
+
+Here `<data>` is the local folder `chatterlive/data/field_20261206/` and `<relabelled sessions>` the hub sessions after
+`tools/relabel_sessions.py`. Identity steps are in `investigations/field-test/README.md`.
+
+`checks/replay/` (built as in its README) turns a session into the turn-taking output that `eval_turn_g.py` reads. The
+labels are in `investigations/field-test/labels_g.json` (anonymous, P1-P4). Expected: positions-only same-conversation recall 27.5%,
+with turn-taking 62.8%; balanced accuracy 62.7% and 66.5%. The per-take sessions are relabelled with
+`tools/roster_map.py` and `tools/relabel_sessions.py`; the steps are in `investigations/field-test/README.md`.
 
 ## 5. Where the main numbers come from
 
@@ -109,12 +141,13 @@ analyses), `investigations/simulation/README.md` (twin calibration, multi-group 
 | Live-viewer logs with microphone recordings (`investigations/synthetic-scenes/data/live_logs`) | 6 MB | no | contains voices recorded at the microphone | not needed for any result |
 | Hugging Face token | | never | secret | log in with your own account |
 | Raw data of the final on-device recording session (video, LiDAR depth, audio of the participants) | | no | faces and voices of participants | not shareable; the app writes them to the devices only. Analysis outputs (numbers, plots) will be committed, the raw files cannot be reproduced without repeating the recording |
+| Field-test recordings (video, LiDAR, audio, the hub's sessions, the third microphone) and the transcript used for the labels | about 4 GB | no | faces, voices and private conversation of four participants | not shareable; `investigations/field-test/labels_g.json` (anonymous labels) and the code are in git
 | Core ML models | 31 MB | **yes** | CC BY 4.0, redistribution allowed with credit | `ios/ChatterLive/Models/NOTICE.md` |
 
 ## 7. Known limitations of this repository
 
-- The on-device recording, export and playback features were written last; they were exercised on one short test session, not on a
-  full multi-person session. The inference parity (section 2) is verified; real-room accuracy with four or more people is not evaluated.
+- The on-device recording, export and playback features were exercised on one four-person session (section 4b). Real-room accuracy of `S` is
+  not evaluated (no ground truth); `G` was scored on about 13 labelled minutes from one room. The inference parity (section 2) is verified.
 - Full reruns of all notebooks from empty data folders, and `pip install -r investigations/synthetic-scenes/requirements.txt` into a clean environment,
   were not repeated for this submission.
 - The multispeaker and simulation-calibration results depend on private recordings (section 6).

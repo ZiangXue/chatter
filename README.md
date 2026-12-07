@@ -7,7 +7,8 @@ Website: https://ziangxue.github.io/chatter/ · Repository: https://github.com/Z
 |---|---|
 | Reproduce | [REPRODUCING.md](REPRODUCING.md) (environment, smoke tests, data, what is not shared) |
 | Contributions | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) |
-| Slides | [Midterm checkpoint (Nov 7, 2026)](docs/slides/midterm-checkpoint.pdf) · final presentation: to be added to `docs/slides/` |
+| Final report | [index.md](index.md) (the website: https://ziangxue.github.io/chatter/) |
+| Slides | [Final presentation (Dec 9, 2026)](docs/slides/final-presentation.pdf) ([HTML source](docs/slides/final-presentation.html)) · [Midterm checkpoint (Nov 7, 2026)](docs/slides/midterm-checkpoint.pdf) |
 | Earlier milestone page | [docs/milestone-page.md](docs/milestone-page.md) (the November project page and plans, kept for the record) |
 
 ## The problem
