@@ -1,0 +1,11 @@
+,estimate,ci95_low,ci95_high,pyannote own share
+A found (recall),0.629,0.48,0.824,
+A correct when said (precision),0.6,0.457,0.739,
+A given to B,0.258,0.096,0.413,
+B found (recall),0.913,0.852,0.965,
+B correct when said (precision),0.864,0.78,0.938,
+B given to A,0.057,0.022,0.093,
+overlap found (recall),0.199,0.121,0.336,
+overlap correct when said (precision),0.769,0.538,1.0,
+pause correct when said (precision),0.75,0.5,1.0,
+A share of speech time,0.233,0.172,0.3,0.232

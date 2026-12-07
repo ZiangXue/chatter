@@ -1,5 +1,5 @@
 {
-  "audio": "data/audio_4ch.wav",
+  "audio": "/content/drive/MyDrive/chatter/conversation_4ch.wav",
   "duration_min": 25.237553124999998,
   "channels": 4,
   "channel_names": [
@@ -226,5 +226,73 @@
   ],
   "demo_pairwise_group_acc": 0.645,
   "demo_baseline_no_links": 0.667,
-  "demo_baseline_all_one_group": 0.333
+  "demo_baseline_all_one_group": 0.333,
+  "hand_labels": {
+    "clips_targeted": 80,
+    "clips_pilot": 77,
+    "answers": {
+      "B": 80,
+      "A": 36,
+      "both": 25,
+      "silence": 10,
+      "unsure": 6
+    },
+    "naming": {
+      "SPEAKER_00": "A",
+      "SPEAKER_01": "B"
+    },
+    "estimates": {
+      "A found (recall)": {
+        "estimate": 0.629,
+        "ci95_low": 0.48,
+        "ci95_high": 0.824
+      },
+      "A correct when said (precision)": {
+        "estimate": 0.6,
+        "ci95_low": 0.457,
+        "ci95_high": 0.739
+      },
+      "A given to B": {
+        "estimate": 0.258,
+        "ci95_low": 0.096,
+        "ci95_high": 0.413
+      },
+      "B found (recall)": {
+        "estimate": 0.913,
+        "ci95_low": 0.852,
+        "ci95_high": 0.965
+      },
+      "B correct when said (precision)": {
+        "estimate": 0.864,
+        "ci95_low": 0.78,
+        "ci95_high": 0.938
+      },
+      "B given to A": {
+        "estimate": 0.057,
+        "ci95_low": 0.022,
+        "ci95_high": 0.093
+      },
+      "overlap found (recall)": {
+        "estimate": 0.199,
+        "ci95_low": 0.121,
+        "ci95_high": 0.336
+      },
+      "overlap correct when said (precision)": {
+        "estimate": 0.769,
+        "ci95_low": 0.538,
+        "ci95_high": 1.0
+      },
+      "pause correct when said (precision)": {
+        "estimate": 0.75,
+        "ci95_low": 0.5,
+        "ci95_high": 1.0
+      },
+      "A share of speech time": {
+        "estimate": 0.233,
+        "ci95_low": 0.172,
+        "ci95_high": 0.3
+      }
+    },
+    "level_cue_auc": 0.54
+  }
 }
