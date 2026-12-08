@@ -61,3 +61,55 @@
 ### Repository and reproducibility
 - Wrote `REPRODUCING.md`, the dataset downloader, the committed reference data and smoke tests, the model licence notices, and
   reorganised the repository.
+
+## Joseph Seok
+
+### Project definition and milestones
+- Co-wrote the project proposal: the feasibility, resources and fallback section and the first division of work
+  (`docs/proposal.md`).
+- Made the midterm checkpoint slides (`docs/slides/midterm-checkpoint.pdf`) and kept the project updates in the README
+  through the midterm (feasibility result, temporal smoothing, phone ablation).
+
+### Single-speaker localisation (`investigations/feasibility/experiment/`)
+- Temporal smoothing (`experiment_temporal.ipynb`): combined the zone probabilities of neighbouring windows, centred and
+  past-only (usable live), chose the span on validation and measured the gain on the held-out session with a block bootstrap.
+- Phone ablation (`experiment_phone_ablation.ipynb`): re-implemented the 8-band zone model and retrained it with each phone
+  left out, with paired bootstrap intervals on the difference.
+
+### Two-person hallway recording: who speaks when (`investigations/multispeaker/analysis/07_speaker_id_grouping.ipynb`)
+- Was one of the two speakers in the hallway session.
+- Device sync on top of the start-clap offsets: per-device clock drift measured from the speech (GCC-PHAT, robust line fit)
+  and checked against the mid-session claps, which the fit does not use.
+- Diarization of the real session: choice of the input device without labels, by cross-device agreement; pyannote
+  community-1 and WeSpeaker embeddings; timeline and listening checks.
+- Speaker ID over time: enrollment-length study (open-set and closed-set), streaming ID with periodic re-clustering so that
+  people can join mid-session.
+- Conversation grouping from turn-taking alone: response-timing and overlap scores, a time-shifted negative control to choose
+  the listening window, a virtual 4-person / 2-group demo and an interactive viewer (audio, speaking timeline, groups).
+- Hand labels: designed and built a blind listening quiz inside the notebook (clips drawn by pyannote's own answer and
+  re-weighted to the whole session, bootstrap intervals), labelled the hallway clips (157), and scored pyannote against them.
+- First version as a standalone repository:
+  [MisterInsomniac/chatter-speaker-grouping](https://github.com/MisterInsomniac/chatter-speaker-grouping).
+
+### Cross-check on the synthetic scenes (`investigations/multispeaker/analysis/08_07_on_synthetic_clips.ipynb`)
+- Ran the hallway method of `07` unchanged on the synthetic test clips of `investigations/synthetic-scenes/` and scored it
+  with the same metrics (DER, Q0 ARI), so the two approaches can be compared directly.
+
+### Presentations
+- Gave the midterm checkpoint and the final presentation together with Ziang.
+- The hallway slides of the final presentation (`docs/slides/joseph/`).
+
+## Shared work and overlaps
+
+Several questions were worked on by both of us, usually one after the other. Where the answers meet, they agree.
+
+| Topic | Ziang | Joseph | How they relate |
+|---|---|---|---|
+| Proposal | Literature review, first draft | Feasibility, resources and fallback, division of work | Written together |
+| Single-speaker localisation | Setup, recordings, sync, dataset, all main models | Temporal smoothing, phone ablation | Joseph's notebooks build on Ziang's dataset and saved predictions; his re-implemented zone model reproduces Ziang's result (59 cm against 60 cm) |
+| Hallway sync | Start-clap offsets and the 4-channel WAV; drift bounded from speech loudness (at most -15 ppm, MacBook), not corrected | Drift measured from speech timing and corrected; mid-session claps used as a check | Same answer: MacBook -15.1 ppm, and the mid-session claps confirm it (-15.3 ms measured against -14.8 ms predicted) |
+| Who speaks, hallway | Level and timbre features (`02`): at chance | pyannote, checked by ear (`07`) | Same answer: left/right loudness does not tell the speakers apart (hand labels: AUC 0.54) |
+| Diarization | pyannote on the synthetic scenes (DER 0.59 / 0.54) | pyannote on the hallway, and on the synthetic clips (`08`) | `08` reproduces Ziang's numbers (0.57 / 0.54) |
+| Grouping from turn-taking | Learned voice-pair model on the synthetic scenes (ARI 0.91), ported to the iPad | Rule-based scores on the hallway (`07`) | Developed separately; `08` compares them on the same clips: the rules reach ARI 0.16-0.19, the learned model 0.91. ChatterLive uses the learned model |
+| Midterm checkpoint | Feasibility experiments behind it | Slides, project updates | Presented together |
+| Final presentation | Report, slides, layout | Hallway slides | Presented together; Joseph's slides are included as he made them |
