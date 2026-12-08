@@ -74,6 +74,39 @@ def bars(cats, vals, hi, bad):
     return '<div class="bars">' + "".join(rows) + "</div>"
 
 
+def joseph():
+    """Joseph's five slides as (title, body)."""
+    J = C.JOSEPH
+    jimg = lambda n: img_file(HERE / "joseph" / n)
+    lines = lambda L: '<div class="jlines">' + "".join(f"<p><b>{E(a)}</b> {E(b)}</p>" for a, b in L) + "</div>"
+    lab = lambda t: f'<div class="jlab">{E(t)}</div>'
+    box = lambda h, b, cls="": f'<div class="jbox {cls}"><h3>{E(h)}</h3>' + (ul(b) if isinstance(b, list) else f"<p>{E(b)}</p>") + "</div>"
+    out = []
+    a = J["s1"]
+    flow = '<div class="jarrow">→</div>'.join(box(h, b, "hi" if i == len(a["flow"]) - 1 else "") for i, (h, b) in enumerate(a["flow"]))
+    out.append((a["title"], f'{lab(a["label1"])}<div class="jflow">{flow}</div>{lab(a["label2"])}'
+                f'<div class="jrow3">{table(a["rows"])}{"".join(box(h, b) for h, b in a["cards"])}</div>{lines(a["lines"])}'))
+    a = J["s2"]
+    out.append((a["title"], f'<div class="jtwo"><div class="jfig"><img src="{jimg("quiz.png")}"><p class="cap">{E(a["cap"])}</p></div>'
+                f'<div class="stack">{"".join(box(h, b) for h, b in a["cards"])}<div class="jbox hi">{lab(a["hi_label"])}<div class="jbig">{E(a["hi_big"])}</div>'
+                f'<p>{E(a["hi_sub"])}</p><p class="sm">{E(a["hi_text"])}</p></div></div></div>{lines(a["lines"])}'))
+    a = J["s3"]
+    out.append((a["title"], f'<div class="jcharts"><div class="jfig"><img src="{jimg("chart-labels.png")}"></div>'
+                f'<div class="jfig"><img src="{jimg("chart-session.png")}"></div></div>{lines(a["lines"])}'))
+    a = J["s4"]
+    out.append((a["title"], f'<div class="jthree"><div class="jfig"><img src="{jimg("chart-auc.png")}"><p><b>{E(a["g1"][0])}</b> {E(a["g1"][1])}</p><p>{E(a["g2"])}</p></div>'
+                f'<div class="jbox"><h3>{E(a["id_h"])}</h3><div class="jbig">{E(a["id1"][0])}</div><p>{E(a["id1"][1])}</p>'
+                f'<div class="jbig or">{E(a["id2"][0])}</div><p>{E(a["id2"][1])}</p><p><b>{E(a["id_note"])}</b></p></div>'
+                f'<div class="jbox hi">{lab(a["neg_label"])}<div class="jbig">{E(a["neg_big"])}</div><p>{E(a["neg_sub"])}</p><p class="sm">{E(a["neg_text"])}</p></div></div>'
+                f'{lines(a["lines"])}'))
+    a = J["s5"]
+    nxt = "".join(f"<li>{E(x)}</li>" for x in a["next"])
+    out.append((a["title"], f'<div class="jbox hi top">{lab(a["top_label"])}<p>{E(a["top"])}</p></div>'
+                f'<div class="three">{"".join(box(h, b) for h, b in a["cards"])}</div>{lab(a["next_label"])}<ol class="jnext">{nxt}</ol>'
+                f'<div class="jlines"><p><b>{E(a["open"][0])}</b> {E(a["open"][1])}</p></div>'))
+    return out
+
+
 def build(T, lang):
     S = []
 
@@ -87,8 +120,8 @@ def build(T, lang):
     slide(f'<div class="cover"><h2>{E(T["title"])}</h2><p class="sub">{E(T["subtitle"])}</p>'
           f'<p class="who">Project P08 · ECE M202A / CS M213A · Fall 2026, UCLA<br>Joseph Seok · Ziang Xue · {E(T["date"])}</p></div>', dark=True, notes=T["n_title"])
     slide(f'<div class="two"><div>{ul(T["problem"], "big")}</div><div>{scene()}<p class="cap">{E(T["scene_caption"])}</p></div></div>', T["t_problem"], notes=T["n_problem"])
-    tl = "".join(f'<div class="step"><div class="dot" style="background:#{c}"></div><div class="when" style="color:#{c}">{E(w)}</div><p>{E(x)}</p></div>' for w, x, c in T["journey"])
-    slide(f'<div class="quote">{E(T["question"])}</div><div class="timeline">{tl}</div>', T["t_question"], notes=T["n_question"])
+    slide(f'<div class="quote">{E(T["question"])}</div><div class="two even grow">{card(T["def_s_h"], T["def_s"])}{card(T["def_g_h"], T["def_g"], "orange")}</div>',
+          T["t_question"], notes=T["n_question"])
     slide(f'<div class="two even">{card(T["related_h"], T["related"], "grey")}{card(T["ours_h"], T["ours"])}</div>', T["t_related"], notes=T["n_related"])
 
     divider("1", T["p1_title"], T["p1_sub"], T["n_p1"])
@@ -97,19 +130,21 @@ def build(T, lang):
     slide(f'<div class="stats3">{stat("78 → 49 cm", T["hall_s1"])}{stat(T["chance"], T["hall_s2"], "orange")}{stat("85-87%", T["hall_s3"])}</div>'
           f'<div class="takeaway">{E(T["hall_take"])}</div>', T["t_hall"], notes=T["n_hall"])
 
-    # Joseph's five slides on the hallway session, as he made them (docs/slides/joseph/)
-    for k in range(1, 6):
-        slide(f'<img src="{img_file(HERE / "joseph" / f"slide-{k}.png")}">', notes=T["n_joseph"][k - 1], cls="full")
+    # Joseph's five slides on the hallway session: his text, figures and layout in this deck's theme (originals in docs/slides/joseph/)
+    for k, (title, body) in enumerate(joseph()):
+        slide(body, title, notes=T["n_joseph"][k], cls="j")
 
     divider("2", T["p2_title"], T["p2_sub"], T["n_p2"])
-    slide(f'<div class="two even"><div class="stack">{card("S", T["def_s"])}{card("G", T["def_g"])}</div>{card(T["pos_h"], T["pos"], "orange")}</div>', T["t_defs"], notes=T["n_defs"])
+    slide(f'<div class="three grow">{"".join(card(h, b, tone) for h, b, tone in T["src"])}</div><div class="takeaway orange small">{E(T["src_note"])}</div>',
+          T["t_defs"], notes=T["n_defs"])
     slide(f'<div class="stats4">{"".join(stat(b, s) for b, s in T["data_stats"])}</div>{ul(T["data"], "big")}', T["t_data"], notes=T["n_data"])
     slide(f'{table(T["synth_rows"])}<p class="cap">{E(T["synth_note"])}</p>', T["t_synth"], notes=T["n_synth"])
     steps = "".join(f'<div class="mstep"><div class="num">{i + 1}</div><h3>{E(h)}</h3><p>{E(b)}</p></div>' for i, (h, b) in enumerate(T["mini_steps"]))
     slide(f'<div class="steps">{steps}</div><div class="takeaway orange">{E(T["mini_device"])}</div>', T["t_mini"], notes=T["n_mini"])
 
     divider("3", T["p3_title"], T["p3_sub"], T["n_p3"])
-    slide(f'<img class="fig" src="{img("architecture.png")}"><p class="cap">{E(T["arch_note"])}</p>', T["t_arch"], notes=T["n_arch"])
+    asteps = "".join(f'<div class="mstep"><div class="num">{i + 1}</div><h3>{E(h)}</h3><p>{E(b)}</p></div>' for i, (h, b) in enumerate(T["arch_steps"]))
+    slide(f'<img class="fig" src="{img("architecture.png")}"><div class="jlab">{E(T["arch_steps_h"])}</div><div class="steps">{asteps}</div><p class="cap">{E(T["arch_note"])}</p>', T["t_arch"], notes=T["n_arch"], cls="arch")
     tones = {"5F6B76": "grey", "D9822B": "orange", "3B2A6B": "lav"}
     slide(f'<div class="three">{"".join(card(h, b, tones[c]) for h, b, c in T["built"])}</div><h3 class="accent">{E(T["status_h"])}</h3>{ul(T["status"])}',
           T["t_built"], notes=T["n_built"])
@@ -123,7 +158,7 @@ def build(T, lang):
     half = (len(T["conf"]) + 1) // 2
     slide(f'<img class="fig conf" src="{img("g_confusion.png")}"><div class="two even">{ul(T["conf"][:half])}{ul(T["conf"][half:])}</div><p class="cap">{E(T["conf_how"])}</p>',
           T["t_conf"], notes=T["n_conf"])
-    slide(f'<img class="fig" src="{img("latency.png")}">{ul(T["lat"])}', T["t_lat"], notes=T["n_lat"])
+    slide(f'<img class="fig" src="{img("latency.png")}">{ul(T["lat"])}', T["t_lat"], notes=T["n_lat"], cls="lat")
     slide(f'<div class="two wide-left"><img class="fig" src="{img("power_thermal.png")}">{ul(T["energy"])}</div>', T["t_energy"], notes=T["n_energy"])
     slide(f'<div class="three">{card(T["worked_h"], T["worked"])}{card(T["notwork_h"], T["notwork"], "orange")}{card(T["evidence_h"], T["evidence"], "grey")}</div>',
           T["t_lessons"], notes=T["n_lessons"])
@@ -229,6 +264,30 @@ tbody tr:nth-child(even) td { background: #F7F5FC; }
 .cgroup ul { font-size: 15.5px; padding-left: 18px; line-height: 1.32; } .cgroup ul li { margin-bottom: 5px; }
 .slide.full { padding: 0; } .slide.full img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .slide.full .pn { color: #cfe3f5; }
+.grow { flex: 1; min-height: 0; } .two.grow { align-items: stretch; } .two.grow .card ul { font-size: 26px; } .two.grow .card h3 { font-size: 29px; }
+.slide.lat { gap: 14px; } .slide.lat .fig { max-height: 370px; } .slide.lat ul { font-size: 20px; } .slide.lat ul li { margin-bottom: 6px; }
+.three.grow .card ul { font-size: 21px; } .takeaway.small { font-size: 21px; padding: 18px 26px; }
+.slide.j { gap: 14px; }
+.jlab { font-size: 15px; font-weight: 700; color: #B9661A; text-transform: uppercase; letter-spacing: .3px; }
+.jbox { background: #EEEAF7; border-radius: 14px; padding: 14px 18px; } .jbox h3 { font-size: 21px; margin: 0 0 6px; }
+.jbox p, .jbox ul { font-size: 18px; line-height: 1.35; margin: 0; } .jbox ul { padding-left: 20px; } .jbox ul li { margin-bottom: 5px; }
+.jbox.hi { background: #FBF0E4; } .jbox.hi h3 { color: #B9661A; } .jbox p.sm { font-size: 16px; margin-top: 6px; color: #444; }
+.jbox.top p { font-size: 23px; font-weight: 700; line-height: 1.35; margin-top: 6px; color: #222831; }
+.jflow { display: flex; align-items: stretch; gap: 8px; } .jflow .jbox { flex: 1; } .jarrow { align-self: center; color: #3B2A6B; font-size: 26px; font-weight: 700; }
+.jrow3 { display: grid; grid-template-columns: 2.2fr 1fr 1fr; gap: 16px; align-items: stretch; } .j table { font-size: 17px; } .j th, .j td { padding: 9px 12px; }
+.jlines p { font-size: 17px; line-height: 1.4; margin: 0 0 3px; } .jlines b { color: #B9661A; }
+.jtwo { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; align-items: start; }
+.jfig { border: 1.5px solid #E6E3F0; border-radius: 14px; padding: 12px 16px; background: #fff; } .jfig img { width: 100%; display: block; }
+.jfig p { font-size: 18px; line-height: 1.35; margin: 6px 0 0; } .jfig p.cap { font-size: 16px; }
+.jbig { font-size: 40px; font-weight: 700; color: #3B2A6B; line-height: 1.15; margin: 2px 0; } .jbig.or { color: #D9822B; margin-top: 10px; }
+.jcharts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .jcharts img { max-height: 390px; object-fit: contain; }
+.jthree { display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 18px; align-items: stretch; } .jthree .jfig img { max-height: 265px; object-fit: contain; }
+.j .three .jbox { height: 100%; } .jnext { margin: 0; padding-left: 24px; font-size: 19px; line-height: 1.4; } .jnext li::marker { color: #D9822B; font-weight: 700; }
+.j .stack { gap: 12px; }
+.slide.arch { gap: 12px; padding-top: 36px; } .slide.arch .fig { max-height: 385px; object-position: center top; }
+.slide.arch .steps { gap: 14px; } .slide.arch .mstep { padding: 12px 16px; display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-items: center; align-content: start; }
+.slide.arch .mstep .num { width: 30px; height: 30px; margin: 0; font-size: 16px; } .slide.arch .mstep h3 { font-size: 20px; margin: 0; }
+.slide.arch .mstep p { grid-column: 1 / -1; font-size: 16.5px; line-height: 1.32; margin-top: 6px; } .slide.arch .cap { font-size: 16px; }
 aside.notes { display: none; }
 @media screen {
   body { height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; }

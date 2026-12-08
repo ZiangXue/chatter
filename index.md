@@ -217,6 +217,23 @@ part; a one-time enrollment per person is the most reliable way to name voices, 
 - **Recording, export, playback.** One button records a session on both devices (audio, video, LiDAR depth, poses, detections,
   every inference step) with a sync beacon played by the iPad. A recorded session can be replayed through a fresh engine.
 
+**One step of the engine.** The engine is a sliding window: 10 s long, moved by 1 s, so consecutive windows share 9 s.
+
+1. *Window.* Once per second the engine takes the last 10 s of audio.
+2. *Segment.* The segmentation model marks, frame by frame, which of up to three local speakers are active in these 10 s. The
+   local speakers are anonymous and their numbering means nothing outside this window.
+3. *Identify.* For each local speaker who is active in the newest part, the engine collects that speaker's audio from the whole
+   window, preferring the frames where nobody else talks, and computes one voice embedding. The embedding is compared with the
+   enrolled people and with the voices the engine has built since the start of the session. So the 10 s decide who is active,
+   and the profiles accumulated over the session decide who that is.
+4. *Output.* Only the new second is emitted, and it ends 1 s before the newest audio (look-ahead): the model is less sure
+   about the edge of its window. The other 9 s were emitted by earlier steps and are not changed.
+5. *Profiles and `G`.* Stretches of 1.5-3 s where one person talks alone become new units for the self-built voices, which
+   are clustered again every 5 s. The new speech of enrolled people goes to the turn-taking model, and `G` is updated.
+
+Why 10 s and not just the newest second: one second is too short to identify a voice (Section 4.5), with overlapping speech
+it is a mixture of people, and the segmentation model takes 10 s as its input.
+
 ### 5.2 Design decisions that explain the results
 
 | Decision | Why | Cost |

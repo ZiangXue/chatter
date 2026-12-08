@@ -388,3 +388,176 @@ ZH = dict(
 )
 
 ZH["refs"] = EN["refs"]
+
+# ---- Revision 2026-12-08: S and G defined up front, positions slide, F1, step size, notes that explain the metrics ----
+for _d in (EN, ZH):
+    for _k in ("journey", "pos_h", "pos"):
+        _d.pop(_k, None)
+
+EN.update(
+    t_question="What we estimate: S and G",
+    def_s=["S[i, k]: probability that tracked person i speaks in frame k (0.5-1 s)", "Labels are people at positions, not anonymous speakers",
+           "On the map: a dot lights up"],
+    def_g=["G[i, j, w]: probability that i and j are in the same conversation in window w (about 10 s)", "Groups are derived from it",
+           "On the map: a line joins two dots"],
+    def_s_h="S: who speaks", def_g_h="G: who is with whom",
+    n_question="Two outputs. S is who speaks, for every person and every frame. G is who is in the same conversation, for every pair. Both are "
+               "probabilities. We did not start with this question: we started with audio-only localisation. The talk follows that path in three parts.",
+    t_defs="Where positions and voices come from",
+    src=[["iPhone: positions", ["iPhone 15 Pro Max on a tripod: LiDAR depth + camera", "A known number of people, one fixed id each, range about 5 m",
+                                "Sends floor positions to the iPad at 5 Hz"], "lav"],
+         ["iPad: voice and inference", ["One microphone", "All inference for S and G runs here", "No audio leaves the device"], "lav"],
+         ["Time sync", ["Live: positions are stamped when they arrive at the iPad; the link delay is tens of ms, small against 1 s steps",
+                        "Recordings: the iPad plays a chirp at start and stop, and all tracks are aligned on it (1.4 ms over 5 min)"], "grey"]],
+    src_note="The course suggested UWB tags. We did not use them: deployment overhead was high. The iPhone stands in for a fixed set of tags; "
+             "we did not measure its position accuracy.",
+    n_defs="Positions are treated as given. The iPhone plays the role of the tags, the iPad listens and does all the inference, and the two are tied "
+           "together in time.",
+    conf=["Positions alone miss 72% of same-conversation time", "With turn-taking the misses are halved: recall 27.5% → 62.8%",
+          "F1 for \"same conversation\": 0.43 → 0.71", "Cost: different-conversation accuracy 98% → 70%; balanced accuracy 62.7% → 66.5%",
+          "P1-P3 at 2.35 m: grouped 0% → 98.7%"],
+    lat=["One step = 1 s of new audio. Segmentation looks at the last 10 s; the output is shown 1 s behind (look-ahead)",
+         "Compute time per step: median 251 ms, mean 409 ms, p90 1.15 s; 16.5% of steps take longer than the 1 s they process",
+         "Segmentation ~30 ms; slow steps are embedding time every 3-5 s (re-clustering, new units: plausible, not separately logged)",
+         "Mac replay with turn-taking: 5 min in ~8.5 s"],
+    n_single="The metric is the median position error on the held-out session; lower is better. Always guessing the middle of the room gives 98 cm, "
+             "so 60 cm is a real gain but a coarse one. Time delays, at 183 cm, are worse than guessing. This was our milestone result.",
+    n_synth="How to read the numbers. AUC: 0.5 is chance, 1 is perfect. DER is the share of speech time given to the wrong speaker; lower is better, "
+            "and 0.59 means more than half is wrong. Mass on speaker: of the speech we predict, how much lands on the person really talking. "
+            "The key lines are the last two: with enrollment the voice-to-person problem is solved; the open part is diarization of overlapped speech.",
+    n_mini="Enrollment works, so can the recording enroll people by itself? Reading the numbers: for AUC 0.5 is chance; ARI scores clustering, 0 is "
+           "random and 1 is perfect. So one 100 ms slice says almost nothing about identity, and the fine-tuned student makes it usable. "
+           "The idea is standard diarization; our part is the design for concurrent conversations and the evidence that made us change the unit length.",
+    n_dist="If distance worked, the two bars of each pair would differ. They do not. This is the core finding, and it is a direct measurement, "
+           "not a model result.",
+    n_conf="Rows are the truth, columns the prediction. Recall: of the time two people really talk together, how often we say so. Positions are "
+           "almost never wrong when they say \"same\", but they rarely say it. F1 combines precision and recall for \"same\": 0.43 to 0.71. "
+           "Balanced accuracy is the mean of the two rows, so it does not reward calling everything \"different\"; it moves only 4 points because we "
+           "now make more false groupings. The 120 s window still remembers the previous conversation.",
+    n_lat="Latency here is the compute time of one step. A step handles 1 s of new audio, so anything under 1 s keeps up with real time; the median "
+          "is a quarter of that. A step over 1 s makes the display fall behind for a moment, by up to 2.5 s. On top of that the output is always 1 s "
+          "late by design, because the engine waits for 1 s of look-ahead.",
+    n_energy="Battery is read from iOS in 5% steps, so these are rough rates: about 6% per 10 minutes on the iPad, 4% on the iPhone. Thermal state is "
+             "iOS's four-level scale: nominal, fair, serious, critical. Most of the iPhone load is recording raw video and depth for analysis; "
+             "without recording it would be lighter, which we did not measure.",
+)
+
+ZH.update(
+    t_question="我们估计什么：S 和 G",
+    def_s=["S[i, k]：被跟踪的人 i 在第 k 帧（0.5–1 秒）说话的概率", "标签是位置上的具体的人，不是匿名说话人", "在图上：这个点亮起来"],
+    def_g=["G[i, j, w]：i 和 j 在窗口 w（约 10 秒）里属于同一段对话的概率", "分组由它推出", "在图上：两个点之间连一条线"],
+    def_s_h="S：谁在说话", def_g_h="G：谁和谁一组",
+    n_question="两个输出。S 是谁在说话，对每个人、每一帧。G 是谁和谁在同一段对话里，对每一对人。两个都是概率。我们不是从这个问题开始的，"
+               "而是从纯音频定位开始。整个报告分三部分，沿着这条路讲。",
+    t_defs="位置和声音从哪来",
+    src=[["iPhone：位置", ["iPhone 15 Pro Max 架在三脚架上：LiDAR 深度 + 相机", "人数已知，每人一个固定 id，范围约 5 米", "以 5 Hz 把地面位置发给 iPad"], "lav"],
+         ["iPad：声音和推理", ["一个麦克风", "S 和 G 的全部推理都在这里跑", "音频不离开设备"], "lav"],
+         ["时间同步", ["实时：位置在到达 iPad 时打时间戳；链路延迟几十毫秒，相对 1 秒一步很小",
+                   "录制：iPad 在开始和结束各播一声 chirp，所有音轨按它对齐（5 分钟内 1.4 ms）"], "grey"]],
+    src_note="课程建议用 UWB 标签。我们没用：部署开销太大。iPhone 代替一组固定数量的标签；它的定位精度我们没测。",
+    n_defs="位置当作已知输入。iPhone 扮演标签的角色，iPad 负责听和全部推理，两边在时间上对齐。",
+    conf=["只看位置，漏掉 72% 的同组时间", "加上轮流说话，漏判减半：召回率 27.5% → 62.8%", "“同组”的 F1：0.43 → 0.71",
+          "代价：不同组的准确率 98% → 70%；平衡准确率 62.7% → 66.5%", "P1 和 P3 相距 2.35 米：分到一组的时间 0% → 98.7%"],
+    lat=["一步 = 1 秒新音频。分割模型看最近 10 秒；输出比音频晚 1 秒显示（前瞻）",
+         "每步计算时间：中位 251 ms，均值 409 ms，p90 1.15 秒；16.5% 的步骤比它处理的 1 秒还长",
+         "分割约 30 ms；慢的步骤是 embedding 时间，每 3–5 秒一次（重新聚类、新片段：合理推测，没单独记录）",
+         "Mac 上带轮流说话的回放：5 分钟约 8.5 秒"],
+    n_single="指标是留出那一场上的位置误差中位数，越低越好。永远猜房间中间是 98 厘米，所以 60 厘米是真的有提升，但很粗。"
+             "时延方法 183 厘米，比瞎猜还差。这是 milestone 时的结果。",
+    n_synth="怎么读这些数。AUC：0.5 是瞎猜，1 是完美。DER 是说话时间里被判给错的人的比例，越低越好，0.59 就是一半以上是错的。"
+            "mass on speaker：我们预测的语音里，有多少落在真正在说话的人身上。关键是最后两行：有了登记，声音对应到人的问题就解决了；"
+            "没解决的是重叠语音的说话人分离。",
+    n_mini="既然登记有用，录音能不能自己给人做登记？读数：AUC 0.5 是瞎猜；ARI 衡量聚类，0 是随机，1 是完美。"
+           "所以单个 100 毫秒片段几乎不带身份信息，微调后的 student 才让它可用。大思路是说话人分离的标准做法；"
+           "我们的部分是针对多组同时对话的设计，以及让我们改变片段长度的那些证据。",
+    n_dist="如果距离有用，每一对的两根柱子应该不一样高。它们一样。这是核心发现，是直接测量的结果，不是模型的结果。",
+    n_conf="行是真实情况，列是预测。召回率：两个人真的在一起聊的时间里，我们有多少判对了。位置说“同组”时几乎不会错，但它很少说。"
+           "F1 把“同组”的精确率和召回率合起来：0.43 到 0.71。平衡准确率是两行的平均，所以把所有人都判成“不同组”占不到便宜；"
+           "它只涨了 4 个点，因为我们现在多了误判成同组的情况。120 秒的窗口还记着上一段对话。",
+    n_lat="这里的延迟是一步的计算时间。一步处理 1 秒新音频，所以低于 1 秒就跟得上实时，中位数只有四分之一。"
+          "超过 1 秒的那一步会让显示短暂落后，最多 2.5 秒。此外输出本来就固定晚 1 秒，因为引擎要等 1 秒的前瞻。",
+    n_energy="电量是从 iOS 读的，以 5% 为一档，所以只是粗略速率：iPad 每 10 分钟约 6%，iPhone 约 4%。"
+             "发热状态是 iOS 的四档：nominal、fair、serious、critical。iPhone 的负载主要来自为了分析而录原始视频和深度；"
+             "不录的话会轻一些，但我们没测。",
+)
+
+# Joseph's five slides on the hallway session, rebuilt in the deck's theme from his own slides (docs/slides/joseph/); same text and layout.
+JOSEPH = dict(
+    s1=dict(
+        title="Who speaks when: 4 devices to a checked timeline",
+        label1="Audio path: hallway session, 25 min, 2 speakers, 4 devices",
+        flow=[["4 devices", "iPhone 8, iPad, MacBook, iPhone Air; separate clocks"], ["Sync", "Claps: offsets < 0.2 ms; speech: clock drift"],
+              ["Pick input", "Device that agrees most with the others: iPad, 88%"], ["Diarize", "pyannote community-1 (reused)"],
+              ["Check by ear", "Blind, targeted listening quiz → hand labels"]],
+        label2="Independent check of the sync: mid-session claps, 16 min later",
+        rows=[["Device", "Predicted", "Measured", "Verdict"], ["MacBook", "−14.8 ms", "−15.3 ms", "Confirmed (−15.1 ppm)"],
+              ["iPad / iPhone 8", "+0.6 / +0.9 ms", "+3.3 / +39.9 ms", "Inconclusive: spread 30–40 ms"]],
+        cards=[["Works and tested", "Sync + drift check, input choice, diarization, quiz, scoring"],
+               ["Mode", "Recorded-data replay of one session; all offline"]],
+        lines=[["Key design choice:", "score the model against human ears; until now speaker ID and grouping were measured against pyannote’s own labels."],
+               ["Built by us:", "sync + drift check, input selection, listening quiz + stratified scoring, streaming ID, grouping."],
+               ["Reused:", "pyannote community-1 diarization, WeSpeaker ResNet34 embeddings, SciPy, scikit-learn."]]),
+    s2=dict(
+        title="Ground truth by ear: a blind, targeted listening quiz",
+        cap="Real quiz in Colab, last clip of 80: keys 1–5 answer, R replays, C adds 2 s of context",
+        cards=[["Why not label live?", "Speakers switch every 1–2 s; live labelling failed"],
+               ["Why not random clips?", "Pilot: 100 random clips gave only 14 of A (±25 points)"]],
+        hi_label="Clips drawn by pyannote’s answer", hi_big="35 · 25 · 10 · 10", hi_sub="SPEAKER_00 · SPEAKER_01 · overlap · nobody",
+        hi_text="Re-weighted by each answer’s session time (4.5 / 15.0 / 0.7 / 4.6 min); bootstrap 95% CI",
+        lines=[["Labelled:", "157 clips (80 targeted + 77 pilot); 6 “unsure” left out."],
+               ["Blind:", "clips shuffled, pyannote’s answer never shown. One listener (Joseph = A)."],
+               ["Reusable:", "any new model or session can be scored by ear in about 20 minutes, with the same code."]]),
+    s3=dict(
+        title="Finding: B reliable, A half-right, overlap missed",
+        lines=[["Supports:", "totals are right (A = 23% of speech by ear and by pyannote) but moments are not: 26% of A’s speech is labelled B."],
+               ["Main error:", "overlap. In 22% of “A only” clips B was also talking; only 20% of overlapped speech is marked."],
+               ["Main uncertainty:", "“A labelled B” rests mostly on pilot clips (A in 6/60 vs 0/25 targeted), hence 10–41%."]]),
+    s4=dict(
+        title="What the timeline enables, and one negative result",
+        g1=["Grouping by turn-taking:", "AUC 0.91 after 20 s for a real vs time-shifted pair."],
+        g2="But per window, on a virtual 4-person scene: 64.5% vs 66.7% for “no groups”.",
+        id_h="Speaker ID over time", id1=["30.6%", "equal error rate of voice signatures (50% = useless)"],
+        id2=["13 IDs", "created for 2 people; 87% of windows right"], id_note="Scored against pyannote labels",
+        neg_label="Negative result, human labels", neg_big="AUC 0.54", neg_sub="Loudness (right minus left wall) cannot tell A from B",
+        neg_text="Median +4.9 dB for A, +4.7 dB for B: device gains swamp the side effect. Confirms notebook 02.",
+        lines=[["Conditions:", "one recorded 25-min session; the 4-person scene is two time-shifted copies of it, so voice ID cannot help there."],
+               ["Not shown:", "real simultaneous groups; live or on-device runs."]]),
+    s5=dict(
+        title="Takeaway: the bottleneck is overlap, not voice identity",
+        top_label="Strongest conclusion",
+        top="Off-the-shelf diarization gets the main speaker right (91% found), but loses the quieter one when speech overlaps (63% found, "
+            "20% of overlap marked). Loudness carries no speaker cue (AUC 0.54).",
+        cards=[["Worked", ["Sync to < 0.2 ms; MacBook drift confirmed by independent claps", "Blind targeted quiz: credible labels in ~20 min"]],
+               ["Did not (yet)", ["Overlap handling; quiet speaker", "Per-window grouping no better than “no groups”", "13 IDs for 2 people"]],
+               ["Limits", ["One session, two people, one listener", "3 s clips; “both / switch” mixes overlap with turn changes"]]],
+        next_label="Next",
+        next=["Record 4 people in 2 real conversations; score with the same quiz", "Overlap-aware / separation models, scored the same way",
+              "Link checked speaker labels (SPEAKER_00 = A) to camera positions for per-person localization"],
+        open=["Open research question:", "can conversation groups be found from turn-taking when speech overlaps?"]),
+)
+
+# ---- One engine step on the pipeline slide ----
+EN.update(
+    arch_steps=[["Window", "Every 1 s, take the last 10 s of audio (10 s window, 1 s hop)"],
+                ["Segment", "Which of up to 3 local speakers are active, frame by frame. No names yet"],
+                ["Identify", "Each speaker's clean audio in the window → embedding → matched to enrolled people and self-built voices"],
+                ["Output", "Emit only the new 1 s, held back 1 s (look-ahead). Update S, then G"]],
+    arch_note="G = positional odds × turn-taking ratio. Nothing leaves the two devices.",
+    n_arch="Left: the iPhone tracks people and keeps fixed ids. Right: the iPad does all speech inference. One step, bottom row: it is a sliding "
+           "window, 10 seconds long with a 1 second hop. The 10 seconds tell us who is active; the names come from comparing each voice with the "
+           "profiles built over the whole session. Why not just the newest second: one second is too short to identify a voice, and with "
+           "overlapping speech it is a mixture.",
+)
+ZH.update(
+    arch_steps=[["取窗口", "每 1 秒取最近 10 秒音频（窗口 10 秒，步长 1 秒）"],
+                ["分割", "逐帧判断最多 3 个本地说话人谁在出声。这一步还没有名字"],
+                ["认人", "每个说话人在窗口里的干净音频 → 声纹 → 对照已登记的人和自建的 voice"],
+                ["输出", "只输出新的 1 秒，并留 1 秒前瞻。先更新 S，再更新 G"]],
+    arch_note="G = 位置给出的 odds × 轮流说话的似然比。数据不离开这两台设备。",
+    n_arch="左边：iPhone 跟踪人并保持固定 id。右边：iPad 做全部语音推理。下面一排是一步怎么跑：这是滑动窗口，长 10 秒、步长 1 秒。"
+           "10 秒告诉我们谁在出声；名字来自把每个声音和整场累积的档案作对照。为什么不只看最新 1 秒：1 秒太短认不出人，"
+           "有重叠时还是几个人的混合。",
+)
+
+EN["arch_steps_h"] = "One step of the engine, once per second"
+ZH["arch_steps_h"] = "引擎的一步，每秒一次"
