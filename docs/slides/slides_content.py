@@ -561,3 +561,261 @@ ZH.update(
 
 EN["arch_steps_h"] = "One step of the engine, once per second"
 ZH["arch_steps_h"] = "引擎的一步，每秒一次"
+
+# ---- Revision 2026-12-09 (Joseph, slides 1-17): question change on slide 3, metrics defined on the slide, real vs simulated marked ----
+EN.update(
+    q_change="we began with audio-only localisation (Part 1). Audio placed a conversation but could not tell who speaks, "
+             "so positions now come from a sensor and audio is used for S and G.",
+    hall_s1="Hallway, 25 min, 2 people, 4 devices, 5 folds: error of the conversation midpoint, baseline → level model (measured)",
+    hall_s2="which side each person is on, and who is talking: no better than guessing (measured)",
+    hall_s3="simulation, a twin calibrated on the hallway (50-53 vs 50 cm real): talking group picked when positions are given (chance 43%)",
+    p2_sub="Late November: sensors, a synthetic benchmark, and auto-enrollment",
+    synth_rows=[["Question", "Result", "Meaning"],
+                ["G from positions", "pair AUC 0.95", "looked solved (optimistic: labels are spatial)"],
+                ["Off-the-shelf diarization (pyannote)", "DER 0.59, finds 2.6 of 7.2 speakers", "fails on concurrent conversations"],
+                ["Same with perfect segmentation", "DER 0.42", "embeddings of overlapped speech mix people"],
+                ["True speech times + 5 s enrollment", "0.82 (perfect 0.83)", "enrollment names the voices"],
+                ["True speech times, no enrollment", "0.20 (ceiling 0.30)", "structure alone cannot name people"]],
+    synth_note="All on the 92 test clips. AUC: 0.5 = chance, 1 = perfect. DER: share of speech time given to the wrong speaker, missed or "
+               "false; lower is better. Last two rows, mass on speaker: share of predicted speech placed on the person actually talking. "
+               "The last three rows assume perfect segmentation (upper bounds).",
+    mini_steps=[("100 ms slices", "Classifier finds one-speaker slices (AP 0.84). But one slice carries no identity: pair AUC 0.55"),
+                ("200 ms student", "WeSpeaker fine-tuned on 92k mixture slices: pair AUC 0.57 → 0.78, ARI 0.04 → 0.41"),
+                ("Online profiles", "Usable profile for 31% of people after 1 min, 64% after 5 min; online within 6 points of batch"),
+                ("Replace clustering", "5-min recordings: DER 0.50 vs 0.54 pyannote. ~0.24 of it is speech the segmentation misses")],
+    mini_device="Synthetic test clips above; real audio here. On real microphone audio, short seeds were near chance, while 2 s of one voice "
+                "separated people (pair AUC 0.99). ChatterLive keeps the idea with 1.5-3 s units and WeSpeaker: the \"Voice 1, 2, ...\" lanes in the app.",
+)
+EN["mini_metrics"] = "AP: average precision, 1 = perfect. Pair AUC: same vs different person, 0.5 = chance. ARI: clustering agreement, 0 = random, 1 = perfect."
+JOSEPH["s5"]["next"][0] = "Record 4 people in 2 real conversations; score with the same quiz (recorded: Part 3 field test; quiz not yet run on it)"
+
+# ---- Revision 2026-12-09 (Joseph): slides 15-17 merged into one; mini-slice details moved to backup ----
+EN.update(
+    synth_merged=True,
+    t_sm="Synthetic benchmark: what it showed",
+    sm_data="No public dataset has one room mic + positions + concurrent talk, so we built one: 255 / 56 / 92 clips of 2 min · 6-8 people · 2-4 conversations · SALSA layouts, AMI voices (disjoint)",
+    sm_rows=[["Question", "Result", "Meaning"],
+             ["G from positions", "pair AUC 0.95", "looked solved (optimistic: labels are spatial)"],
+             ["Off-the-shelf diarization (pyannote)", "DER 0.59, finds 2.6 of 7.2 speakers", "fails on concurrent conversations"],
+             ["Same with perfect segmentation", "DER 0.42", "embeddings of overlapped speech mix people"],
+             ["True speech times + 5 s enrollment", "0.82 (perfect 0.83)", "enrollment names the voices"],
+             ["True speech times, no enrollment", "0.20 (ceiling 0.30)", "structure alone cannot name people"],
+             ["Auto-enrollment from the recording", "DER 0.50 vs 0.54", "beats pyannote; ~0.24 is speech segmentation misses"]],
+    sm_note="All on the 92 test clips (auto-enrollment: 5-min recordings); thresholds chosen on val. AUC: 0.5 = chance. DER: share of speech time "
+            "given to the wrong speaker, missed or false; lower is better. Rows 4-5: mass on speaker, share of predicted speech on the person "
+            "actually talking. Rows 3-5 assume perfect segmentation (upper bounds).",
+    sm_take="On real microphone audio, 100-200 ms slices were near chance, while 2 s of one voice separated people (pair AUC 0.99). "
+            "So ChatterLive enrolls automatically from 1.5-3 s stretches: the \"Voice 1, 2, ...\" lanes in the app.",
+    n_sm="Positions looked like they solved G, but only because the synthetic labels are spatial; Part 3 shows that fails in a real room. "
+         "Diarization fails on concurrent talk; with enrollment the voice-to-person problem is solved. The recording can enroll people "
+         "itself, and real audio told us the unit must be about 2 s, not 100 ms. Details in the backup.",
+)
+
+# ---- Revision 2026-12-09 (Joseph): no separate Part 2; sensors and synthetic study are the end of Part 1; slides 15-17 stay separate ----
+EN.update(
+    synth_merged=False, no_part2=True,
+    p1_title="From audio alone to audio + positions",
+    p1_sub="October-November: one speaker, two people, then positions from a sensor and a synthetic benchmark",
+    n_p1="Part 1 explains why we changed the design, and the study that chose the final pipeline.",
+    n_defs="This is where the project changed: positions now come from a sensor. The iPhone plays the role of the tags, the iPad listens and "
+           "does all the inference, and the two are tied together in time.",
+)
+JOSEPH["s5"]["next"][0] = "Record 4 people in 2 real conversations; score with the same quiz (recorded: Part 2 field test; quiz not yet run on it)"
+EN["n_joseph"][4] = "Joseph's takeaway for the hallway session. The four-person recording listed under Next is Part 2 of this talk."
+EN["n_question"] = EN["n_question"].replace("in three parts", "in two parts")
+
+# ---- Revision 2026-12-09 (Joseph): his part in plain words, one message per slide; details moved to notes and backup ----
+EN["simple"] = dict(
+    t_problem="Several conversations in one room",
+    problem=["A party or a class: 6-10 people, 2-3 conversations at the same time",
+             "We want a live map: light up whoever is talking, and draw a line between people in the same conversation",
+             "Using only sensors placed in the room, not a microphone on every person"],
+    problem_cap="Goal: two conversations (lines), the person talking in each lit up.",
+    n_problem="Picture a party: several small conversations at once, and people move between them. We want a live map like this one. "
+              "Today people do this with a microphone on every person, or with cameras and someone labelling by hand. We wanted it from sensors in the room only.",
+    t_q="Two questions, every second",
+    q_s=["Who is talking?", "For each person: are they speaking right now? On the map, their dot lights up."],
+    q_g=["Who is talking with whom?", "For each pair: are they in the same conversation? On the map, a line joins them."],
+    q_input="What we have: one microphone and where each person stands. Everything runs on a tablet in the room, and no audio leaves it.",
+    n_q="We call these S and G in the rest of the talk: S is who is talking, G is who is talking with whom. Both are probabilities, "
+        "updated every second. We did not start with this setup: we first tried to do everything from sound alone, which is Part 1.",
+    t_rel="What exists, and what we add",
+    rel_h=["What exists", "What we add"],
+    rel=["A microphone or a badge on every person", "Software that tells voices apart, made for one conversation, not several at once",
+         "Grouping people only by where they stand"],
+    ours=["Real tests of how far sound alone can go", "A test set of many overlapping conversations", "A working app on an iPhone and an iPad, tried with 4 people"],
+    n_rel="The ideas are not new on their own: grouping people by who takes turns talking goes back to 2010. What is ours is putting it on two "
+          "consumer devices, the test set, and the measurements that show what works and what does not.",
+    p1_title="Can sound alone tell who is where?", p1_sub="Phones as microphones first, then a phone that sees people",
+    n_p1="Part 1 explains why we changed the design.",
+    t_one="One person walking: sound finds them only roughly",
+    one_photo="Apartment with 3 phones. A ceiling camera and a floor grid give the true position.",
+    one_bars_h="Typical distance from the true position (lower is better)",
+    one_bars=[("Guess the room centre", 98, "98 cm", ""), ("Timing between phones", 183, "183 cm", "bad"), ("Loudness between phones", 60, "~50-60 cm", "hi")],
+    one_cap="Trained on 2 recordings, tested on a third.",
+    n_one="One person walks around, three phones record. The camera gives the true position. If we always guess the middle of the room we are "
+          "98 cm off. Comparing arrival times between phones is worse than guessing, because the room echoes. Comparing loudness between phones gets "
+          "to about 50-60 cm: real, but rough.",
+    t_two="Two people: sound tells where, not who",
+    two_cap="Hallway, 25 min, 2 people walking and talking, 4 devices (red squares).",
+    two_stats=[("49 cm", "where the pair is (guessing: 78 cm)", ""), ("coin flip", "who is talking, and who is on which side", "orange")],
+    two_take="So we let a camera tell where people are, and use sound only for who is talking and who is talking with whom.",
+    n_two="With two people, sound still tells roughly where the conversation is. But it cannot tell the two people apart: that is at chance. "
+          "In a simulation where the positions are given, sound picked the talking group 85% of the time. That is why we changed the project.",
+    t_j1="Who speaks when? Checking the software by ear",
+    j_flow=[("Record", "Same hallway, 25 min, 2 people (A = Joseph, B)"), ("Line up", "Match the 4 recordings in time, using hand claps"),
+            ("Software", "Ready-made software (pyannote) marks who speaks when"), ("Listen", "Joseph checks its answers by ear")],
+    j_why="Before this, the software was only compared with itself. To know if it is right, we need answers from a person.",
+    j_cap="The recordings were lined up to within 0.2 ms; a second set of claps 16 min later confirmed it on the laptop.",
+    n_j1="I worked on this hallway recording. The question: can ready-made software tell who is speaking at each moment? Speaker A is me, B is my "
+         "partner. Until then, every number was measured against the software's own output, so we did not know if it was right. I checked it by ear.",
+    t_j2="A listening quiz",
+    quiz=["Play a 3-second clip, press who is talking: A, B, both, or nobody", "The clips are shuffled and the software's answer is hidden",
+          "157 clips, about 20 minutes. Rare cases, like both talking, were picked on purpose"],
+    quiz_cap="The quiz in a notebook: keys 1-5 answer, R replays the clip.",
+    n_j2="Labelling live did not work: we switch every one or two seconds. Random clips did not work either: 100 random clips had only 14 of me. "
+         "So I picked clips according to what the software said, which gives enough of each case, then weighted the results back to the whole session.",
+    t_j3="Result: the main voice is found, the quiet one often missed",
+    res_stats=[("91%", "of B's speech found (the main speaker)", ""), ("63%", "of A's speech found (the quieter one)", "orange"),
+               ("20%", "of moments with both talking caught", "orange")],
+    res_take="When two people talk at the same time, the software usually hears only one of them.",
+    res_cap="By ear, 157 clips; ranges in the backup. Also: the loudness difference between the two walls cannot tell A from B.",
+    n_j3="B is found almost always. I, the quieter speaker, am found about two times out of three. And when we both talk at once, the software "
+         "marks it only one time in five. The total talking time per person is right; the moments are not. One more check: loudness between "
+         "the two walls cannot tell us apart either. The detailed charts and uncertainty ranges are in the backup.",
+    t_j4="Takeaway: talking over each other is the hard part",
+    jt_take="Off-the-shelf software gets the main voice, but misses the quiet person and moments when two people talk at once.",
+    jt_more=["Checking by ear is quick: any new model can be scored the same way in about 20 minutes."],
+    jt_next_h="Next", jt_next="Methods made for overlapping speech, scored with the same quiz.",
+    n_j4="So the hard part is not telling voices apart in general; it is overlap. In a room with several conversations, overlap is everywhere, "
+         "and that is what the rest of the project has to deal with.",
+    t_setup="New setup: a phone sees, a tablet listens",
+    setup_take="Nothing leaves the two devices. The course suggested radio tags (UWB); the iPhone takes their place, so nobody wears anything.",
+    n_setup="This is the system after the change. The iPhone on a tripod uses its camera and depth sensor to find each person and keep a fixed ID. "
+            "It sends positions to the iPad five times a second. The iPad has the microphone and does all the work. We did not measure how "
+            "accurate the iPhone positions are.",
+    t_bench="A test set of overlapping conversations",
+    bench_stats=[("~400 clips", "of 2 minutes each"), ("6-8 people", "and 2-4 conversations at once")],
+    bench_how="No such data existed, so we mixed it from real meeting recordings and real standing positions.",
+    bench_cap="One example clip: 8 people, 3 conversations, one person talking in each.",
+    n_bench="We needed many examples with known answers before testing with real people. Voices come from recorded meetings (AMI), standing "
+            "positions from a public dataset of parties (SALSA). The clips were split so that test voices are never seen in training.",
+    t_syn="What the test set showed",
+    syn_stats=[("2.6 of 7.2", "people found by ready-made software: it fails with several conversations", "orange"),
+               ("20% → 82%", "speech given to the right person, after a 5-second voice sample from each", ""),
+               ("0.95 / 1", "groups found from positions alone: looked solved, but in made-up scenes", "")],
+    syn_take="A short voice sample per person solves \"which voice is whose\". Whether positions really find groups is tested in a real room in Part 2.",
+    n_syn="Three results. Ready-made software finds fewer than half the people when several conversations overlap, the same problem as in the "
+          "hallway. If each person gives a 5-second voice sample, we put speech on the right person 82% of the time, almost the best possible, 83%. "
+          "And positions alone looked enough to find groups, but here the groups were placed by position, so this is optimistic.",
+    t_auto="Can the app learn the voices by itself?",
+    auto_how="It collects moments when only one person is talking and builds a voice profile from them.",
+    auto_bars=[("0.1 s of voice", 0.55, "0.55: near guessing", "bad"), ("2 s of voice", 0.99, "0.99: almost perfect", "hi")],
+    auto_cap="How well two voice pieces are told apart: 0.5 = guessing, 1 = perfect. Real microphone recordings.",
+    auto_take="So the app builds profiles from 1.5-3 s pieces: these are the \"Voice 1, 2, ...\" in the app. Ziang now shows the app.",
+    n_auto="A voice sample works, but it is one more step for users. So we tried letting the recording build the profiles itself. Very short pieces "
+           "carry almost no identity; about two seconds of one voice is enough. The app uses that. Now Ziang shows the system.",
+)
+EN["synth_merged"] = False
+EN["simple"]["res_cap"] = ("Left: each number with its likely range (95%), from 157 clips labelled by ear. "
+                           "Also checked: the loudness difference between the two walls cannot tell A from B.")
+EN["simple"].update(
+    t_syn1="A made-up test set, and what it showed",
+    bench_one="No such data existed, so we built about 400 two-minute clips: 6-8 people, 2-4 conversations at once, mixed from real meeting recordings.",
+    bench_cap="One example clip: 8 people, 3 conversations, the person talking in each lit up.",
+    n_syn1="Before testing with real people we needed many examples with known answers, so we mixed them from recorded meetings. Three results. "
+           "Ready-made software finds fewer than half of the people when conversations overlap, the same problem as in the hallway. A 5-second "
+           "voice sample from each person puts speech on the right person 82% of the time. And positions alone looked enough to find groups, but "
+           "only because the groups here were placed by position; Part 2 tests that in a real room.",
+)
+
+# ---- Revision 2026-12-09 (Joseph): minimal version, a picture and one finding per slide ----
+EN["simple"] = True  # keep the switch; text below
+EN["minimal"] = dict(
+    t_problem="Several conversations in one room",
+    problem="Goal: a live map of who is talking, and who is talking with whom.",
+    n_problem="Picture a party or a class: several small conversations at once, people moving between them. We want this map live, from sensors "
+              "in the room only, not a microphone on every person.",
+    t_q="Two questions, every second",
+    q_s="Who is talking?", q_g="Who is talking with whom?",
+    q_input="From one microphone and where people stand, on a tablet in the room.",
+    n_q="A dot lights up when someone talks; a line joins people in the same conversation. No audio leaves the device.",
+    t_rel="What exists, and what we add",
+    rel_h=["Today", "Ours"],
+    rel=["A microphone or badge on every person", "Software made for one conversation"],
+    ours=["Only sensors in the room", "Several conversations at once", "Runs on an iPhone + iPad"],
+    n_rel="Turn-taking for grouping goes back to 2010. What is ours: doing it with room sensors on consumer devices, a test set, and real tests.",
+    p1_title="Can sound alone tell who is where?", p1_sub="First phones as microphones, then a phone that sees people",
+    n_p1="Part 1: why we changed the design.",
+    t_one="Sound alone finds a person only roughly",
+    one_bars=[("Guess the centre", 98, "98 cm", ""), ("Sound timing", 183, "183 cm", "bad"), ("Sound loudness", 60, "~50-60 cm", "hi")],
+    one_line="Best case: about half a metre off.",
+    n_one="One person walks, three phones listen, a ceiling camera gives the truth. Timing between phones fails because the room echoes; "
+          "loudness between phones gets to about 50-60 cm.",
+    t_two="Sound tells where people are, not who is talking",
+    two_stats=[("49 cm", "where the pair is", ""), ("coin flip", "who is talking", "orange"), ("→ camera", "so a camera gives positions", "")],
+    n_two="Two people in a hallway for 25 minutes. Sound places the conversation to about 49 cm, but who is talking is at chance. "
+          "So we decided: a camera gives positions, sound tells who talks and with whom.",
+    t_j1="We checked the voice software by ear",
+    j_steps=["Record 2 people, 25 min", "Software marks who speaks when", "I listen to 157 short clips", "Compare"],
+    j_line="Before this, the software was only compared with itself.",
+    n_j1="This is my part. Ready-made software (pyannote) says who speaks at each moment. I am speaker A. To know whether it is right, I built a "
+         "listening quiz: 3-second clips, shuffled, without seeing the software's answer. 157 clips took about 20 minutes.",
+    t_j2="It misses the quiet voice, and people talking at once",
+    res_stats=[("91%", "main speaker found", ""), ("63%", "quiet speaker found", "orange"), ("20%", "both talking at once caught", "orange")],
+    res_line="The hard part is people talking over each other.",
+    n_j2="The main speaker is found almost always, the quieter one two times out of three, and overlap only one time in five. In a room with "
+         "several conversations, overlap is everywhere, so this is the problem the rest of the project faces. Details and ranges are in the backup.",
+    t_setup="New setup: a phone sees, a tablet listens",
+    n_setup="iPhone on a tripod: camera and depth sensor find each person and keep a fixed ID. It sends positions to the iPad, which listens and "
+            "does all the computing. Nothing leaves the two devices, and nobody wears a tag.",
+    t_syn="On made-up recordings: a short voice sample fixes it",
+    bench_one="400 mixed clips, 6-8 people, 2-4 conversations at once.",
+    syn_stats=[("2.6 of 7.2", "people found by ready-made software", "orange"), ("82%", "right with a 5 s voice sample each", ""),
+               ("0.95", "groups from positions alone (made-up, so optimistic)", "")],
+    n_syn="No data like this existed, so we mixed it from meeting recordings. Ready-made software finds fewer than half the people. A 5-second "
+          "voice sample from each person fixes who-is-who. Positions alone looked good here, but these groups were placed by position; "
+          "Ziang tests that in a real room.",
+    t_auto="2 seconds of voice is enough to recognise someone",
+    auto_bars=[("0.1 s of voice", 0.55, "near guessing", "bad"), ("2 s of voice", 0.99, "almost perfect", "hi")],
+    auto_line="So the app learns voices by itself. Ziang shows it next.",
+    n_auto="Instead of asking for a sample, the app collects moments when only one person talks. Very short pieces carry no identity; about two "
+           "seconds is enough. These are the Voice 1, 2, ... in the app.",
+)
+EN["minimal"].update(
+    two_checks=[(True, "Where they are", "about 49 cm off"), (False, "Who is talking", "no better than a coin flip")],
+    two_line="So a camera gives positions, and sound is used for who talks.",
+    res_bars=[("Main speaker found", 91, "91%", "hi"), ("Quiet speaker found", 63, "63%", "bad"), ("Both at once caught", 20, "20%", "bad")],
+    syn_a="Ready-made software", syn_a_v="finds about 3 of 7 people talking",
+    syn_b="With a 5-second voice sample from each person",
+    syn_b_bars=[("No sample", 20, "20% right", "bad"), ("5 s sample", 82, "82% right", "hi")],
+    bench_one="400 made-up clips like this: 6-8 people, 2-4 conversations at once.",
+)
+
+# ---- Revision 2026-12-09 (Joseph): middle level, the pictures plus one line of what we did and what it means ----
+EN["mid"] = dict(
+    problem=["A party or a class: 6-10 people, 2-3 conversations at the same time",
+             "Goal: a live map. Light up whoever is talking; draw a line between people in the same conversation",
+             "Only sensors placed in the room, no microphone on every person"],
+    problem_cap="What we want to see: two conversations (lines), the person talking in each lit up.",
+    q_s="For each person, every second: are they speaking? Their dot lights up.",
+    q_g="For each pair: are they in the same conversation? A line joins them.",
+    rel=["A microphone or badge on every person", "Software that tells voices apart, made for one conversation", "Grouping people only by where they stand"],
+    ours=["Only sensors in the room, several conversations at once", "Real tests and a test set of overlapping conversations",
+          "A working app on an iPhone + iPad, tried with 4 people"],
+    one_how="One person walks around an apartment. 3 phones record; a ceiling camera with a floor grid gives the true position.",
+    one_bars_h="Typical distance from the true position (lower is better)",
+    one_line="Timing fails because the room echoes. Loudness works, but only to about half a metre.",
+    two_how="Two people walk and talk in a hallway for 25 minutes; 4 devices record.",
+    two_line="So we changed the plan: a camera gives positions, and sound is used for who is talking and with whom.",
+    quiz_cap="My listening quiz: hear 3 seconds, press A, B, both, or nobody.",
+    j_steps=[("Record", "the hallway session: 2 people, 25 min (A = me)"), ("Software", "ready-made pyannote marks who speaks when"),
+             ("Listen", "157 short clips, shuffled, software's answer hidden"), ("Compare", "software vs my answers, about 20 min of work")],
+    res_take="When two people talk at once, the software usually hears only one. The total talking time is right; the moments are not.",
+    setup_line="Nothing leaves the two devices. The iPhone replaces the radio tags the course suggested, so nobody wears anything.",
+    bench="No such data existed, so we built 400 two-minute clips from real meeting recordings: 6-8 people, 2-4 conversations at once.",
+    syn_b_v="share of speech put on the right person",
+    syn_note="Positions alone also looked good here (0.95 out of 1), but these groups were placed by position. Part 2 tests a real room.",
+    auto_how="Instead of asking everyone for a sample, the app collects moments when only one person is talking and builds voice profiles from them.",
+    auto_cap="How well two pieces of voice are told apart: 0.5 = guessing, 1 = perfect. Real microphone recordings.",
+)

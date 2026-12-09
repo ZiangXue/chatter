@@ -119,30 +119,41 @@ def build(T, lang):
 
     slide(f'<div class="cover"><h2>{E(T["title"])}</h2><p class="sub">{E(T["subtitle"])}</p>'
           f'<p class="who">Project P08 · ECE M202A / CS M213A · Fall 2026, UCLA<br>Joseph Seok · Ziang Xue · {E(T["date"])}</p></div>', dark=True, notes=T["n_title"])
-    slide(f'<div class="two"><div>{ul(T["problem"], "big")}</div><div>{scene()}<p class="cap">{E(T["scene_caption"])}</p></div></div>', T["t_problem"], notes=T["n_problem"])
-    slide(f'<div class="quote">{E(T["question"])}</div><div class="two even grow">{card(T["def_s_h"], T["def_s"])}{card(T["def_g_h"], T["def_g"], "orange")}</div>',
-          T["t_question"], notes=T["n_question"])
-    slide(f'<div class="two even">{card(T["related_h"], T["related"], "grey")}{card(T["ours_h"], T["ours"])}</div>', T["t_related"], notes=T["n_related"])
+    if T.get("simple"):
+        import part1_simple as P
+        (P.add_mid(slide, divider, T) if T.get("mid") else P.add(slide, divider, T, None))
+    else:
+        slide(f'<div class="two"><div>{ul(T["problem"], "big")}</div><div>{scene()}<p class="cap">{E(T["scene_caption"])}</p></div></div>', T["t_problem"], notes=T["n_problem"])
+        slide(f'<div class="quote">{E(T["question"])}</div><div class="two even {"" if T.get("q_change") else "grow"}">{card(T["def_s_h"], T["def_s"])}{card(T["def_g_h"], T["def_g"], "orange")}</div>'
+              + (f'<div class="takeaway small"><b>How the question changed:</b> {E(T["q_change"])}</div>' if T.get("q_change") else ""),
+              T["t_question"], notes=T["n_question"])
+        slide(f'<div class="two even">{card(T["related_h"], T["related"], "grey")}{card(T["ours_h"], T["ours"])}</div>', T["t_related"], notes=T["n_related"])
 
-    divider("1", T["p1_title"], T["p1_sub"], T["n_p1"])
-    slide(f'<div class="two wide-left"><div>{bars(T["single_cats"], [98, 183, 62, 60, 80, 49], (3, 5), (1,))}</div>'
-          f'<div><h3 class="accent">{E(T["single_setup_h"])}</h3>{ul(T["single_setup"])}</div></div>', T["t_single"], notes=T["n_single"])
-    slide(f'<div class="stats3">{stat("78 → 49 cm", T["hall_s1"])}{stat(T["chance"], T["hall_s2"], "orange")}{stat("85-87%", T["hall_s3"])}</div>'
-          f'<div class="takeaway">{E(T["hall_take"])}</div>', T["t_hall"], notes=T["n_hall"])
+        divider("1", T["p1_title"], T["p1_sub"], T["n_p1"])
+        slide(f'<div class="two wide-left"><div>{bars(T["single_cats"], [98, 183, 62, 60, 80, 49], (3, 5), (1,))}</div>'
+              f'<div><h3 class="accent">{E(T["single_setup_h"])}</h3>{ul(T["single_setup"])}</div></div>', T["t_single"], notes=T["n_single"])
+        slide(f'<div class="stats3">{stat("78 → 49 cm", T["hall_s1"])}{stat(T["chance"], T["hall_s2"], "orange")}{stat("85-87%", T["hall_s3"])}</div>'
+              f'<div class="takeaway">{E(T["hall_take"])}</div>', T["t_hall"], notes=T["n_hall"])
 
-    # Joseph's five slides on the hallway session: his text, figures and layout in this deck's theme (originals in docs/slides/joseph/)
-    for k, (title, body) in enumerate(joseph()):
-        slide(body, title, notes=T["n_joseph"][k], cls="j")
+        # Joseph's five slides on the hallway session: his text, figures and layout in this deck's theme (originals in docs/slides/joseph/)
+        for k, (title, body) in enumerate(joseph()):
+            slide(body, title, notes=T["n_joseph"][k], cls="j")
 
-    divider("2", T["p2_title"], T["p2_sub"], T["n_p2"])
-    slide(f'<div class="three grow">{"".join(card(h, b, tone) for h, b, tone in T["src"])}</div><div class="takeaway orange small">{E(T["src_note"])}</div>',
-          T["t_defs"], notes=T["n_defs"])
-    slide(f'<div class="stats4">{"".join(stat(b, s) for b, s in T["data_stats"])}</div>{ul(T["data"], "big")}', T["t_data"], notes=T["n_data"])
-    slide(f'{table(T["synth_rows"])}<p class="cap">{E(T["synth_note"])}</p>', T["t_synth"], notes=T["n_synth"])
-    steps = "".join(f'<div class="mstep"><div class="num">{i + 1}</div><h3>{E(h)}</h3><p>{E(b)}</p></div>' for i, (h, b) in enumerate(T["mini_steps"]))
-    slide(f'<div class="steps">{steps}</div><div class="takeaway orange">{E(T["mini_device"])}</div>', T["t_mini"], notes=T["n_mini"])
+        if not T.get("no_part2"):
+            divider("2", T["p2_title"], T["p2_sub"], T["n_p2"])
+        slide(f'<div class="three grow">{"".join(card(h, b, tone) for h, b, tone in T["src"])}</div><div class="takeaway orange small">{E(T["src_note"])}</div>',
+              T["t_defs"], notes=T["n_defs"])
+        steps = "".join(f'<div class="mstep"><div class="num">{i + 1}</div><h3>{E(h)}</h3><p>{E(b)}</p></div>' for i, (h, b) in enumerate(T["mini_steps"]))
+        if T.get("synth_merged"):
+            slide(f'<p class="smdata">{E(T["sm_data"])}</p>{table(T["sm_rows"])}<p class="cap">{E(T["sm_note"])}</p>'
+                  f'<div class="takeaway orange small">{E(T["sm_take"])}</div>', T["t_sm"], notes=T["n_sm"], cls="sm")
+        else:
+            slide(f'<div class="stats4">{"".join(stat(b, s) for b, s in T["data_stats"])}</div>{ul(T["data"], "big")}', T["t_data"], notes=T["n_data"])
+            slide(f'{table(T["synth_rows"])}<p class="cap">{E(T["synth_note"])}</p>', T["t_synth"], notes=T["n_synth"])
+            steps = "".join(f'<div class="mstep"><div class="num">{i + 1}</div><h3>{E(h)}</h3><p>{E(b)}</p></div>' for i, (h, b) in enumerate(T["mini_steps"]))
+            slide(f'<div class="steps">{steps}</div><p class="cap">{E(T.get("mini_metrics", ""))}</p><div class="takeaway orange">{E(T["mini_device"])}</div>', T["t_mini"], notes=T["n_mini"])
 
-    divider("3", T["p3_title"], T["p3_sub"], T["n_p3"])
+    divider("2" if T.get("no_part2") else "3", T["p3_title"], T["p3_sub"], T["n_p3"])
     asteps = "".join(f'<div class="mstep"><div class="num">{i + 1}</div><h3>{E(h)}</h3><p>{E(b)}</p></div>' for i, (h, b) in enumerate(T["arch_steps"]))
     slide(f'<img class="fig" src="{img("architecture.png")}"><div class="jlab">{E(T["arch_steps_h"])}</div><div class="steps">{asteps}</div><p class="cap">{E(T["arch_note"])}</p>', T["t_arch"], notes=T["n_arch"], cls="arch")
     tones = {"5F6B76": "grey", "D9822B": "orange", "3B2A6B": "lav"}
@@ -171,11 +182,17 @@ def build(T, lang):
     slide(f'<div class="two even"><div><h3 class="accent">{E(T["links_h"])}</h3>{ul(T["links"])}<h3 class="accent">{E(T["disc_h"])}</h3><p>{E(T["disc"])}</p></div>'
           f'<div><h3 class="accent">{E(T["refs_h"])}</h3><ol class="refs">{"".join(f"<li>{E(r)}</li>" for r in T["refs"])}</ol></div></div>', T["t_end"], notes=T["n_end"])
     slide(f'<div class="two wide-left">{table(T["parity_rows"])}{card(T["decisions_h"], T["decisions"], "grey")}</div>', T["t_backup"], notes=T["n_backup"], cls="backup")
+    if T.get("simple"):
+        jb = joseph()
+        P.backup(slide, [jb[0], jb[2], jb[3]])
+        slide(f'{table(T["synth_rows"])}<p class="cap">{E(T["synth_note"])}</p>', "Backup: " + T["t_synth"], notes=T["n_synth"])
+    if T.get("synth_merged"):
+        slide(f'<div class="steps">{steps}</div><p class="cap">{E(T.get("mini_metrics", ""))}</p><div class="takeaway orange">{E(T["mini_device"])}</div>', "Backup: " + T["t_mini"], notes=T["n_mini"])
 
     n = len(S)
     S = [s.replace("</section>", f'<div class="pn">{i + 1}</div></section>', 1) if i else s for i, s in enumerate(S)]
     font = '"PingFang SC", -apple-system, "Helvetica Neue", Arial, sans-serif' if lang == "zh" else '-apple-system, "Helvetica Neue", Arial, "PingFang SC", sans-serif'
-    return PAGE.replace("{FONT}", font).replace("{LANG}", "zh-CN" if lang == "zh" else "en").replace("{TITLE}", E(T["title"])).replace("{SLIDES}", "\n".join(S)), n
+    return PAGE.replace("{FONT}", font).replace("{LANG}", "zh-CN" if lang == "zh" else "en").replace("{TITLE}", E(T["title"])).replace("{SIMPLECSS}", __import__("part1_simple").CSS).replace("{SLIDES}", "\n".join(S)), n
 
 
 PAGE = """<!DOCTYPE html>
@@ -288,6 +305,8 @@ tbody tr:nth-child(even) td { background: #F7F5FC; }
 .slide.arch .steps { gap: 14px; } .slide.arch .mstep { padding: 12px 16px; display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-items: center; align-content: start; }
 .slide.arch .mstep .num { width: 30px; height: 30px; margin: 0; font-size: 16px; } .slide.arch .mstep h3 { font-size: 20px; margin: 0; }
 .slide.arch .mstep p { grid-column: 1 / -1; font-size: 16.5px; line-height: 1.32; margin-top: 6px; } .slide.arch .cap { font-size: 16px; }
+.slide.sm { gap: 14px; } .sm table { font-size: 19px; } .sm td, .sm th { padding: 8px 14px; } .smdata { font-size: 18px; color: #3B2A6B; }
+{SIMPLECSS}
 aside.notes { display: none; }
 @media screen {
   body { height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; }
