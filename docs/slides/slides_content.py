@@ -819,3 +819,21 @@ EN["mid"] = dict(
     auto_how="Instead of asking everyone for a sample, the app collects moments when only one person is talking and builds voice profiles from them.",
     auto_cap="How well two pieces of voice are told apart: 0.5 = guessing, 1 = perfect. Real microphone recordings.",
 )
+
+# ---- Revision 2026-12-09 (Joseph): match the report (index.md) and Ziang's part on slides 7, 11, 12 ----
+# Slide 7: the 49 cm is the conversation midpoint; each person's side was at chance (index.md 3.2).
+# Slide 11: 82% / 20% assume true speech times (upper bounds, index.md 4.4).
+# Slide 12: in the field test, self-built voices over-split (8 / 9 / 4 for 4 people), so enrollment is still needed (index.md 5.6).
+EN["minimal"].update(
+    t_two="Sound tells where the conversation is, not who is talking",
+    two_checks=[(True, "Where the conversation is", "about 49 cm off"), (False, "Who is talking", "no better than a coin flip")],
+    t_syn="Made-up recordings: a voice sample names the voices",
+    auto_line="So the app can build voice profiles by itself. Ziang shows how far that goes in a real room.",
+    n_syn="No data like this existed, so we mixed it from meeting recordings. Ready-made software finds fewer than half the people. If we know "
+          "when people speak, a 5-second voice sample from each person puts 82% of the speech on the right person; that is an upper bound. "
+          "Positions alone looked good here, but these groups were placed by position; Ziang tests that in a real room.",
+    n_auto="Instead of asking for a sample, the app collects moments when only one person talks. Very short pieces carry no identity; about two "
+           "seconds is enough. These are the Voice 1, 2, ... in the app. In the real room they over-split, so a short enrollment still helps; "
+           "Ziang shows this.",
+)
+EN["mid"]["syn_b_v"] = "share of speech on the right person, if we know when people speak"
