@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatterLive: see who's talking to whom</title>
+<meta name="description" content="ChatterLive turns an iPhone and an iPad into a live map of the conversations in a room: who is talking, who they are talking with, and where everyone is. Everything runs on the two devices.">
+<link rel="icon" href="site/favicon.png">
+<style>
+/* VOICE  confident, plain, a product page rather than a paper
+   IDEA   the app's own dark live map: dots that light up, yellow lines that join a conversation
+   PICTURE the real hub screen in an iPad frame, first screen
+   COLOUR near-black ground like the app, icon purple as the brand, the app's person colours as accents
+   TYPE   system sans, heavy headlines, four sizes
+   LAYOUT bands: hero, three steps, two devices, features, pipeline, numbers, limits, build, footer */
+:root { --bg:#0b0a12; --bg2:#13111d; --card:#1a1726; --line:#2b2740; --ink:#f2f0f8; --mut:#a7a2bd;
+  --brand:#7c4dff; --brand2:#a98bff; --or:#ff8c1a; --cy:#33ccff; --pk:#ff66b3; --pu:#a673ff; --yl:#e6c200; }
+* { box-sizing:border-box; min-width:0; }
+img { max-width:100%; height:auto; }
+html { scroll-behavior:smooth; scroll-padding-top:64px; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; overflow-x:clip; }
+a { color:var(--brand2); }
+.wrap { max-width:1180px; margin:0 auto; padding:0 max(5vw,18px); }
+nav.top { position:sticky; top:0; z-index:10; background:rgba(11,10,18,.85); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+nav.top .wrap { display:flex; align-items:center; gap:22px; height:58px; }
+nav.top .brand { display:flex; align-items:center; gap:10px; font-weight:700; color:var(--ink); text-decoration:none; font-size:18px; }
+nav.top .brand img { width:28px; height:28px; }
+nav.top .links { margin-left:auto; display:flex; gap:20px; overflow-x:auto; }
+nav.top .links a { color:var(--mut); text-decoration:none; font-size:15px; white-space:nowrap; }
+nav.top .links a:hover { color:var(--ink); }
+section { padding:clamp(56px,8vw,110px) 0; }
+section.alt { background:var(--bg2); }
+h1 { font-size:clamp(40px,6vw,68px); line-height:1.03; letter-spacing:-1.5px; margin:0 0 20px; text-wrap:balance; }
+h2 { font-size:clamp(30px,4vw,46px); line-height:1.08; letter-spacing:-0.8px; margin:0 0 14px; text-wrap:balance; }
+h3 { font-size:20px; margin:0 0 6px; line-height:1.3; }
+.lede { font-size:clamp(18px,2vw,21px); color:var(--mut); max-width:640px; margin:0 0 30px; }
+.sub { color:var(--mut); max-width:720px; margin:0 0 40px; }
+.hl { color:var(--yl); }
+
+/* hero */
+.hero { padding-top:clamp(48px,7vw,90px); padding-bottom:40px; background:radial-gradient(900px 520px at 70% 10%, rgba(124,77,255,.28), transparent 70%); }
+.hero .grid { display:grid; grid-template-columns:minmax(0,0.9fr) minmax(0,1.3fr); gap:48px; align-items:center; }
+.btns { display:flex; gap:12px; flex-wrap:wrap; }
+.btn { display:inline-flex; align-items:center; min-height:46px; padding:0 22px; border-radius:999px; font-weight:600; text-decoration:none; font-size:16px; }
+.btn.primary { background:var(--brand); color:#fff; } .btn.primary:hover { background:#8f66ff; }
+.btn.ghost { border:1px solid var(--line); color:var(--ink); } .btn.ghost:hover { border-color:var(--brand2); }
+.tags { display:flex; gap:10px; flex-wrap:wrap; margin-top:26px; }
+.tag { font-size:14px; color:var(--mut); border:1px solid var(--line); border-radius:999px; padding:5px 12px; }
+.ipad { background:#05050a; border:2px solid #34314a; border-radius:30px; padding:16px; box-shadow:0 40px 90px rgba(0,0,0,.55), 0 0 0 8px #15131f; }
+.ipad img { display:block; width:100%; border-radius:16px; }
+.iphone { background:#05050a; border:2px solid #34314a; border-radius:34px; padding:12px 16px; box-shadow:0 30px 70px rgba(0,0,0,.5), 0 0 0 7px #15131f; }
+.iphone img { display:block; width:100%; border-radius:22px; }
+.cap { font-size:14px; color:var(--mut); margin-top:14px; }
+
+/* steps */
+.steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+.step { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:26px; }
+.num { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#0b0a12; margin-bottom:16px; }
+.step p { color:var(--mut); margin:0; }
+
+/* devices */
+.devices { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:44px; align-items:center; }
+.dev h3 { font-size:24px; margin-top:22px; }
+.dev ul { color:var(--mut); padding-left:20px; margin:8px 0 0; }
+
+/* features */
+.feats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.feat { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px; }
+.feat p { color:var(--mut); margin:0; font-size:16px; }
+.dot { width:14px; height:14px; border-radius:50%; display:inline-block; margin-right:10px; vertical-align:-1px; }
+
+/* pipeline */
+.pipe { display:grid; grid-template-columns:minmax(0,1fr) 44px minmax(0,1.5fr) 44px minmax(0,0.8fr); align-items:stretch; }
+.col { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; display:flex; flex-direction:column; gap:12px; }
+.col .head { font-weight:700; font-size:15px; }
+.col.phone .head { color:var(--or); } .col.pad .head { color:var(--cy); } .col.out .head { color:var(--yl); }
+.box { background:#211d31; border-radius:12px; padding:12px 14px; }
+.box b { display:block; font-size:15px; } .box span { color:var(--mut); font-size:14px; line-height:1.45; display:block; }
+.pad-inner { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.arrow { display:flex; align-items:center; justify-content:center; color:var(--mut); font-size:26px; }
+.arrow small { display:block; font-size:11px; text-align:center; line-height:1.2; }
+.engine { margin-top:40px; }
+.engine h3 { font-size:22px; }
+.esteps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:18px; }
+.es { border-top:3px solid var(--brand); background:var(--card); border-radius:0 0 16px 16px; padding:18px; }
+.es .k { font-size:13px; color:var(--brand2); font-weight:700; }
+.es p { margin:4px 0 0; color:var(--mut); font-size:15px; }
+.window { margin-top:24px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 20px; }
+.track { position:relative; height:36px; margin:10px 0 8px; display:flex; gap:3px; }
+.track i { flex:1; border-radius:4px; background:#2b2740; }
+.track i.w { background:rgba(124,77,255,.45); } .track i.o { background:var(--yl); } .track i.la { background:rgba(124,77,255,.2); outline:1px dashed var(--brand2); }
+.legend { display:flex; gap:18px; flex-wrap:wrap; font-size:14px; color:var(--mut); }
+.legend span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; background:var(--c); }
+.models { margin-top:28px; }
+details { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 20px; }
+summary { cursor:pointer; font-weight:600; min-height:28px; }
+table { border-collapse:collapse; width:100%; font-size:15px; margin-top:14px; }
+th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+th { color:var(--brand2); font-weight:600; }
+td:first-child { white-space:nowrap; color:var(--mut); }
+.scroll { overflow-x:auto; }
+
+/* numbers */
+.stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; }
+.stat .big { font-size:clamp(30px,3.6vw,42px); font-weight:800; letter-spacing:-0.5px; line-height:1.1; white-space:nowrap; }
+.stat .lbl { color:var(--mut); font-size:15px; margin-top:6px; }
+.meter { margin-top:34px; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px; }
+.mrow { display:grid; grid-template-columns:220px minmax(0,1fr) 70px; gap:14px; align-items:center; margin:12px 0; font-size:15px; }
+.mbar { height:14px; background:#2b2740; border-radius:7px; overflow:hidden; } .mbar i { display:block; height:100%; border-radius:7px; }
+.mrow .v { text-align:right; font-weight:700; }
+
+/* limits + build */
+.two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px; }
+.panel ul { margin:10px 0 0; padding-left:20px; color:var(--mut); }
+.panel li { margin-bottom:8px; }
+pre { background:#08070d; border:1px solid var(--line); border-radius:12px; padding:16px; overflow-x:auto; font-size:13.5px; line-height:1.5; color:#d9d4ee; margin:14px 0 0; }
+code { font-family:ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap:anywhere; }
+footer { border-top:1px solid var(--line); padding:36px 0 50px; color:var(--mut); font-size:15px; }
+footer .wrap { display:flex; gap:24px; flex-wrap:wrap; justify-content:space-between; align-items:center; }
+
+@media (max-width:900px) {
+  .hero .grid, .devices, .two { grid-template-columns:minmax(0,1fr); }
+  .steps, .feats { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .stats { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .esteps { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .pipe { grid-template-columns:minmax(0,1fr); gap:0; } .arrow { height:44px; } .arrow > div { display:flex; align-items:center; gap:8px; } .ar { display:inline-block; transform:rotate(90deg); }
+}
+@media (max-width:600px) {
+  .steps, .feats, .stats, .esteps, .pad-inner { grid-template-columns:minmax(0,1fr); }
+  .mrow { grid-template-columns:minmax(0,1fr) 60px; } .mrow .mbar { grid-column:1 / -1; grid-row:2; }
+  nav.top .links { display:none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#"><img src="site/icon.png" alt="">ChatterLive</a>
+  <div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#pipeline">Pipeline</a><a href="#performance">Performance</a><a href="#build">Build it</a></div>
+</div></nav>
+
+<header class="hero"><div class="wrap grid">
+  <div>
+    <h1>See who's talking to whom.</h1>
+    <p class="lede">ChatterLive turns an iPhone and an iPad into a live map of the conversations in a room. Everyone appears at their spot, lights up while they speak, and is joined by a <span class="hl">line</span> to the people they're talking with.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/ZiangXue/chatter/tree/main/chatterlive">Get the code</a>
+      <a class="btn ghost" href="#pipeline">How it works inside</a>
+    </div>
+    <div class="tags"><span class="tag">Nothing to wear</span><span class="tag">Runs fully on-device</span><span class="tag">No audio leaves the room</span></div>
+  </div>
+  <figure style="margin:0">
+    <div class="ipad"><img src="site/hub-playback.png" alt="ChatterLive on the iPad: a floor map with four people. P1 and P3 are lit because they are speaking; yellow lines join P1, P3 and P4 into one conversation while P2 stands apart." width="2048" height="1535"></div>
+    <figcaption class="cap">The iPad hub replaying a real four-person session. P1 and P3 are speaking; P1, P3 and P4 are one conversation, P2 is on their own.</figcaption>
+  </figure>
+</div></header>
+
+<section id="how"><div class="wrap">
+  <h2>Set up in a minute.</h2>
+  <p class="sub">Two devices you already own. No tags, no badges, no microphone on every person.</p>
+  <div class="steps">
+    <div class="step"><div class="num" style="background:var(--or)">1</div><h3>Place the devices</h3><p>Stand the iPhone on a tripod facing the room and put the iPad on the table. They find each other automatically, and the iPhone starts placing people on the map.</p></div>
+    <div class="step"><div class="num" style="background:var(--cy)">2</div><h3>Say hello</h3><p>Tap a person's dot on the iPad, type their name, and let them talk for 5 to 30 seconds. That short sample is how the app knows their voice from then on.</p></div>
+    <div class="step"><div class="num" style="background:var(--pk)">3</div><h3>Watch the room</h3><p>Dots light up as people speak. Lines appear between people in the same conversation and move as the conversations change.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap devices">
+  <div class="dev">
+    <div class="ipad"><img src="site/hub-later.png" alt="The iPad hub later in the same session, with different people speaking and a different grouping." width="2048" height="1535" loading="lazy"></div>
+    <h3>iPad: the hub</h3>
+    <ul>
+      <li>Listens with its microphone and does all the thinking</li>
+      <li>Shows the live map, the enrolled people and the voices it found by itself</li>
+      <li>Records sessions and replays them later through a fresh engine</li>
+    </ul>
+  </div>
+  <div class="dev">
+    <div class="iphone"><img src="site/iphone-sensor.png" alt="Illustration of the iPhone sensor screen: four people boxed with their distances on the left, and the floor map with P1 to P4 and their distances on the right." width="1864" height="860" loading="lazy"></div>
+    <h3>iPhone: the eyes</h3>
+    <ul>
+      <li>Camera and LiDAR find each person and measure where they stand, in metres</li>
+      <li>Gives everyone a fixed ID that survives walking out of view and back in</li>
+      <li>Sends positions to the iPad five times a second</li>
+    </ul>
+    <p class="cap">On the iPhone the left side is the live camera; here the people are drawn as figures so no faces are shown. The map and distances are from the real session.</p>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <h2>What it does.</h2>
+  <p class="sub">Built for parties, open offices and group work: six to ten people, a few conversations at once, people drifting between them.</p>
+  <div class="feats">
+    <div class="feat"><h3><span class="dot" style="background:var(--or)"></span>Knows who's talking</h3><p>Each enrolled person's dot lights while they speak, in their own colour, about a second behind the voice.</p></div>
+    <div class="feat"><h3><span class="dot" style="background:var(--yl)"></span>Sees the conversations</h3><p>Combines where people stand with how they take turns. People in one conversation trade turns; people in different ones talk over each other.</p></div>
+    <div class="feat"><h3><span class="dot" style="background:var(--cy)"></span>Keeps track of everyone</h3><p>A fixed roster of IDs, each with an appearance model, so someone who steps out and comes back is still the same person.</p></div>
+    <div class="feat"><h3><span class="dot" style="background:var(--pk)"></span>Finds voices by itself</h3><p>Without any enrollment it collects moments where only one person speaks and builds anonymous voice profiles: Voice 1, Voice 2, and so on.</p></div>
+    <div class="feat"><h3><span class="dot" style="background:var(--pu)"></span>Record and replay</h3><p>One button records audio, video, depth and every inference step on both devices, time-aligned by a chirp the iPad plays. Replay any session on the iPad.</p></div>
+    <div class="feat"><h3><span class="dot" style="background:#5fd38d"></span>Private by design</h3><p>All speech models run on the iPad with Core ML. No server, no cloud, no audio leaves the two devices.</p></div>
+  </div>
+</div></section>
+
+<section id="pipeline" class="alt"><div class="wrap">
+  <h2>Inside the pipeline.</h2>
+  <p class="sub">Two devices, one job each. The iPhone answers <em>where</em>; the iPad answers <em>who is talking</em> and <em>with whom</em>.</p>
+  <div class="pipe">
+    <div class="col phone">
+      <div class="head">iPhone · position sensor</div>
+      <div class="box"><b>Camera + LiDAR</b><span>ARKit world frame; Vision finds upper bodies; depth gives each one a point on the floor</span></div>
+      <div class="box"><b>Roster tracker</b><span>Fixed number of people; matches by position and appearance; IDs 1 to N</span></div>
+    </div>
+    <div class="arrow"><div><span class="ar">→</span><small>5×/s</small></div></div>
+    <div class="col pad">
+      <div class="head">iPad · hub, all inference on device</div>
+      <div class="pad-inner">
+        <div class="box"><b>Microphone</b><span>16 kHz mono; a 5 to 30 s enrollment per person, bound to a tracked ID</span></div>
+        <div class="box"><b>Who is talking</b><span>Speech segmentation + voice embeddings; matched to enrolled people and self-built voices</span></div>
+        <div class="box"><b>Positions</b><span>Last 10 s for each ID; distances between every pair</span></div>
+        <div class="box"><b>Who is with whom</b><span>Odds from distance × evidence from turn-taking, then grouping</span></div>
+      </div>
+    </div>
+    <div class="arrow"><div><span class="ar">→</span></div></div>
+    <div class="col out">
+      <div class="head">Live map</div>
+      <div class="box"><b>Dots</b><span>People at their positions, lit while speaking</span></div>
+      <div class="box"><b>Lines</b><span>Between people in the same conversation</span></div>
+    </div>
+  </div>
+
+  <div class="engine">
+    <h3>One second in the engine</h3>
+    <div class="esteps">
+      <div class="es"><div class="k">1 · Window</div><p>Every second, take the last 10 seconds of audio.</p></div>
+      <div class="es"><div class="k">2 · Segment</div><p>Find which of up to three voices are active, frame by frame. No names yet.</p></div>
+      <div class="es"><div class="k">3 · Identify</div><p>Turn each voice's clean audio into an embedding and match it to the enrolled people and the voices found so far.</p></div>
+      <div class="es"><div class="k">4 · Output</div><p>Publish only the newest second, held back one second for context. Update who is talking, then the groups.</p></div>
+    </div>
+    <div class="window">
+      <div class="track" aria-hidden="true"><i></i><i></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="o"></i><i class="la"></i></div>
+      <div class="legend"><span style="--c:#2b2740">already published</span><span style="--c:rgba(124,77,255,.45)">context the model listens to</span><span style="--c:var(--yl)">the second published now</span><span style="--c:rgba(124,77,255,.2)">look-ahead, published next step</span></div>
+      <p class="cap" style="margin-bottom:0">A sliding window, 10 seconds long, moved by 1 second. The 10 seconds tell the app <em>who</em> is active; the voice profiles built over the whole session tell it <em>which person</em> that is. One second on its own is too short to recognise a voice.</p>
+    </div>
+  </div>
+
+  <div class="models">
+    <details>
+      <summary>The models behind each step</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Step</th><th>What runs</th><th>Structure</th></tr></thead>
+        <tbody>
+          <tr><td>Find people</td><td>Apple Vision human detection (upper body)</td><td>Apple's built-in detector</td></tr>
+          <tr><td>Appearance</td><td>Apple Vision image feature print</td><td>Apple's built-in network, 768-d vector</td></tr>
+          <tr><td>Fixed IDs</td><td>Roster tracker</td><td>Position + appearance distance, Hungarian assignment</td></tr>
+          <tr><td>Segmentation</td><td>pyannote community-1 segmentation, Core ML</td><td>SincNet front end + bidirectional LSTM; 10 s in, frame-level activity of up to 3 voices out</td></tr>
+          <tr><td>Audio features</td><td>Kaldi 80-band filterbank, in Swift</td><td>Signal processing</td></tr>
+          <tr><td>Voice embedding</td><td>WeSpeaker ResNet34-LM, Core ML</td><td>ResNet34 CNN, 256-d voice vector</td></tr>
+          <tr><td>Name the voice</td><td>Cosine similarity + Hungarian assignment; average-linkage clustering for self-built voices</td><td>Not learned</td></tr>
+          <tr><td>Groups: distance</td><td>Logistic regression on the pair's distances over 10 s</td><td>4 features</td></tr>
+          <tr><td>Groups: turn-taking</td><td>Small neural network on 18 turn-taking features over 10 s and 120 s</td><td>MLP, 2 × 64</td></tr>
+        </tbody>
+      </table></div>
+      <p class="cap">The Swift engine on the iPad gives the same results as the Python reference, stage by stage, on a 5-minute recording.</p>
+    </details>
+  </div>
+</div></section>
+
+<section id="performance"><div class="wrap">
+  <h2>Fast enough for a real room.</h2>
+  <p class="sub">Measured live on an iPad Pro (M1) and an iPhone 15 Pro Max during a four-person test, both on battery.</p>
+  <div class="stats">
+    <div class="stat"><div class="big">251 ms</div><div class="lbl">median time to process each second of audio</div></div>
+    <div class="stat"><div class="big">1–2 s</div><div class="lbl">from a voice to its dot lighting up</div></div>
+    <div class="stat"><div class="big">2.5–3 h</div><div class="lbl">iPad battery (15% in 25 minutes)</div></div>
+    <div class="stat"><div class="big">5 / s</div><div class="lbl">position updates from the iPhone</div></div>
+  </div>
+  <div class="meter">
+    <h3>How well it groups people</h3>
+    <p class="cap" style="margin-top:0">Checked second by second against hand labels in 13 minutes of a living-room test, where four people sat still while their conversations changed. Share of the time two people talking together were linked:</p>
+    <div class="mrow"><span>Distance only</span><div class="mbar"><i style="width:27.5%;background:#6b6585"></i></div><span class="v">28%</span></div>
+    <div class="mrow"><span>Distance + turn-taking (now)</span><div class="mbar"><i style="width:62.8%;background:var(--yl)"></i></div><span class="v">63%</span></div>
+    <p class="cap" style="margin-bottom:0">The trade-off: people in different conversations are now linked by mistake 30% of the time, against 2% before. Sitting close together says little about who is talking with whom; turn-taking is what finds the partners across the room.</p>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap two">
+  <div class="panel">
+    <h3>Good to know</h3>
+    <ul>
+      <li>A research prototype, tested with four people in one room.</li>
+      <li>Enrollment can crash the app; two known bugs are not fixed yet. Replaying a session is stable.</li>
+      <li>How accurately it says who is talking has not been measured in a real room yet.</li>
+      <li>The iPhone runs warm when recording video and depth for long sessions.</li>
+      <li>Built with a free developer account, the app has to be reinstalled every 7 days.</li>
+    </ul>
+  </div>
+  <div class="panel" id="build">
+    <h3>Build it</h3>
+    <p class="cap" style="margin-top:0">Needs an iPhone with LiDAR (Pro models), an iPad, iOS / iPadOS 17 or later, and Xcode. The Core ML models are included.</p>
+<pre><code>git clone https://github.com/ZiangXue/chatter
+cd chatter/chatterlive/ios
+xcodebuild -project ChatterLive.xcodeproj -scheme ChatterLive \
+  -destination 'id=&lt;device UDID&gt;' -allowProvisioningUpdates build</code></pre>
+    <p class="cap">Pick your own signing team in Xcode first. The same app runs as the sensor on an iPhone and as the hub on an iPad. Full steps: <a href="https://github.com/ZiangXue/chatter/blob/main/chatterlive/ios/README.md">ios/README.md</a>.</p>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>ChatterLive, built by Ziang Xue as part of <a href="../">Chatter</a> (UCLA ECE M202A, Fall 2026).</span>
+  <span><a href="https://github.com/ZiangXue/chatter">GitHub</a> · <a href="../">Research report</a></span>
+</div></footer>
+
+</body>
+</html>

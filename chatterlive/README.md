@@ -1,5 +1,7 @@
 # ChatterLive: the final system
 
+Product page: https://ziangxue.github.io/chatter/chatterlive/ (`index.html` and `site/` in this folder).
+
 A live picture of **who talks to whom, and where**, on two Apple devices: people on a floor map, lit while they speak, joined
 by lines to the people in the same conversation.
 
