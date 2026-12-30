@@ -117,11 +117,15 @@ td:first-child { white-space:nowrap; color:var(--mut); }
 .panel li { margin-bottom:8px; }
 pre { background:#08070d; border:1px solid var(--line); border-radius:12px; padding:16px; overflow-x:auto; font-size:13.5px; line-height:1.5; color:#d9d4ee; margin:14px 0 0; }
 code { font-family:ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap:anywhere; }
+section.report { padding:clamp(48px,6vw,80px) 0; }
+.rcard { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:32px; align-items:center; background:linear-gradient(135deg, rgba(124,77,255,.22), rgba(124,77,255,.06)); border:1px solid #3a3160; border-radius:24px; padding:clamp(26px,4vw,44px); }
+.rcard p { color:var(--mut); margin:0; max-width:680px; }
+.rcard .btn { white-space:nowrap; }
 footer { border-top:1px solid var(--line); padding:36px 0 50px; color:var(--mut); font-size:15px; }
 footer .wrap { display:flex; gap:24px; flex-wrap:wrap; justify-content:space-between; align-items:center; }
 
 @media (max-width:900px) {
-  .hero .grid, .devices, .two { grid-template-columns:minmax(0,1fr); }
+  .hero .grid, .devices, .two, .rcard { grid-template-columns:minmax(0,1fr); }
   .steps, .feats { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
   .stats { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
   .esteps { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
@@ -306,9 +310,19 @@ xcodebuild -project ChatterLive.xcodeproj -scheme ChatterLive \
   </div>
 </div></section>
 
+<section class="report"><div class="wrap">
+  <div class="rcard">
+    <div>
+      <h2>The research behind it.</h2>
+      <p>ChatterLive is the final system of a course project at UCLA (ECE M202A, Fall 2026). The course report tells the whole story: why sound alone could not place people, the synthetic test set of overlapping conversations, auto-enrollment from short voice pieces, and the full evaluation of the four-person field test.</p>
+    </div>
+    <a class="btn primary" href="../">Read the course report</a>
+  </div>
+</div></section>
+
 <footer><div class="wrap">
   <span>ChatterLive, built by Ziang Xue as part of <a href="../">Chatter</a> (UCLA ECE M202A, Fall 2026).</span>
-  <span><a href="https://github.com/ZiangXue/chatter">GitHub</a> · <a href="../">Research report</a></span>
+  <span><a href="https://github.com/ZiangXue/chatter">GitHub</a> · <a href="../">Course report</a></span>
 </div></footer>
 
 </body>
